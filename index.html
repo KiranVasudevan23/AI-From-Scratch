@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>How AI works</title>
-<meta name="claude:search" content="An interactive course for middle and high school students on neural networks and large language models. Readers start from a times table, fit polynomial curves to points by adjusting weights, train a tiny model on laptop prices, train networks that predict a price and then spell it letter by letter, train a small network, step through backpropagation with real numbers, generate text, and finish with the full math of the opening letter network. Bold yellow, blue and red classroom look. Also: neural network explainer, how LLMs work, machine learning tutorial.">
+<title>AI From Scratch</title>
+<meta name="claude:search" content="An interactive course for middle and high school students on neural networks and large language models. Readers start from a times table, fit polynomial curves to points by adjusting weights, train a tiny model on laptop prices, train networks that predict a price and then spell it letter by letter, train a small network, step through backpropagation with real numbers, generate text, and finish with the full math of the opening letter network. Lessons show reading times and progress. Bold yellow, blue and red classroom look. Also: neural network explainer, how LLMs work, machine learning tutorial.">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#18181b);--ink:light-dark(#17181c,#f3f1ea);--soft:light-dark(#55575f,#b5b3ab);--sun:light-dark(#ffd02e,#463800);--tint:light-dark(#eef2ff,#20243a);--line:light-dark(#c9cbd3,#4a4b54);--pos:light-dark(#1f4fe0,#86a6ff);--neg:light-dark(#d92d25,#ff857a);--on:light-dark(#fff,#111)}
@@ -54,16 +54,20 @@ input[type=text]{width:100%;min-height:46px;margin-top:6px;padding:8px 12px;font
 #lh div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--ink)}#lh b{font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 .try{border:2px solid currentColor;border-radius:6px;padding:10px 14px;margin-top:16px;font-size:15.5px}
 .wm{margin-top:44px;padding-top:28px;border-top:1px solid var(--line);align-items:start}.sum{font:500 16px/1.9 ui-monospace,Menlo,monospace;margin:16px 0 10px}.sum span{white-space:nowrap}
-.open{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(24px,4vw,60px);row-gap:22px;grid-template-rows:auto auto 1fr}.open h1{grid-column:1/3;margin:0}.o2{grid-column:2;grid-row:2/4}.o3{font-size:18px}
+.open{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(24px,4vw,60px);row-gap:22px;grid-template-rows:auto auto 1fr}.ttl{grid-column:1/3}.ttl h1{font-size:clamp(42px,7vw,76px);margin:0 0 10px}.ttl p{font-size:clamp(20px,2.6vw,28px);line-height:1.25;font-weight:500;max-width:none}.o2{grid-column:2;grid-row:2/4}.o3{font-size:18px}
 .turn{border:2px solid var(--ink);border-radius:6px;padding:12px 14px}
 @media(hover:hover){.cell:hover{stroke:var(--pos);stroke-width:5}}.used #hand{display:none}
 @media(prefers-reduced-motion:no-preference){#hand{animation:tap 1.4s ease-in-out infinite}}@keyframes tap{50%{transform:translate(7px,9px)}}
-@media(max-width:820px){.open{display:block}.open h1{margin-bottom:18px}.o2{margin:26px 0}}
+@media(max-width:820px){.open{display:block}.ttl{margin-bottom:20px}.o2{margin:26px 0}}
 #gl h3{font-size:23px;margin:36px 0 0;padding-top:16px;border-top:2px solid var(--ink)}#gl dl{margin-top:16px}
+.step{font-size:15px;font-weight:500;margin:0 0 8px;color:var(--soft)}.sun .step{color:var(--ink)}
+nav a[aria-current]{background:var(--sun);color:var(--ink);font-weight:700}
+#prog{position:sticky;top:44px;z-index:5;height:5px;background:var(--line)}#prog i{display:block;height:100%;width:0;background:var(--pos)}
+.deep{margin-top:40px;border:2px solid var(--ink);border-radius:6px}.deep summary{cursor:pointer;padding:14px 18px;font-size:18px;min-height:48px}.deep>div{padding:8px 18px 24px}.deep .wm:first-child{margin-top:0;border-top:0}.dh{font-size:22px;margin-top:12px}
 </style></head><body>
 
 <header><div class="in open">
-<h1>How AI works, from a times table to a language model</h1>
+<div class="ttl"><h1>AI From Scratch</h1><p>How AI works, from a times table to a language model</p></div>
 <div class="o1"><p>This small neural network learned to recognize four letters, X, O, T and L, in the moment you opened the page.</p>
 <p class="turn"><b>Your turn: paint an X, O, T or L in the empty grid.</b> Click on the squares to fill them in. Make your letter big enough to fill the whole grid. Click a black square to erase it. The network guesses as you go.</p>
 <p style="margin:16px 0 0">Want to see one first? Choose a letter, then press Clear and paint your own.</p>
@@ -72,13 +76,13 @@ input[type=text]{width:100%;min-height:46px;margin-top:6px;padding:8px 12px;font
 <g pointer-events="none"><rect x="1" y="86" width="224" height="224" rx="10" fill="var(--bg)" fill-opacity=".45" stroke="var(--ink)" stroke-width="3"/><text x="113" y="46" font-size="21" font-weight="700" text-anchor="middle">Paint a letter here</text><path d="M113 56V78M104 69L113 79L122 69" fill="none" stroke="var(--ink)" stroke-width="3"/><text x="350" y="-18" font-size="20" text-anchor="middle">Network thinks</text><text x="530" y="-18" font-size="20" text-anchor="middle">Its guess</text></g>
 <g id="hl" pointer-events="none"></g><g id="hc"></g><g id="hn" pointer-events="none"></g><g id="hand" pointer-events="none"><path d="M197 196v29l7-6 5 12 6-3-5-11h10z" fill="var(--pos)" stroke="var(--bg)" stroke-width="2.5" stroke-linejoin="round"/></g></svg>
 <p class="note" id="hsay" aria-live="polite"></p></div>
-<p class="o3"><b>How does it do that?</b> The answer starts with something you already know: multiplying by three. Each lesson below builds on the last.</p>
+<p class="o3"><b>How does it do that?</b> The answer starts with something you already know: multiplying by three. There are 15 short lessons, about 40 minutes in all, and each one builds on the last.</p>
 </div></header>
 
-<nav aria-label="Lessons"><a href="#functions">Functions</a><a href="#curves">Curve fitting</a><a href="#laptop">MacBook prices</a><a href="#learning">Learning</a><a href="#neuron">Neurons</a><a href="#network">Networks</a><a href="#backprop">Backpropagation</a><a href="#letters">Learning language</a><a href="#nextword">Next words</a><a href="#meaning">Meaning</a><a href="#attention">Attention</a><a href="#reading">Reading</a><a href="#llm">Inside an LLM</a><a href="#assistant">Assistants</a><a href="#wrapup">Wrapping it up</a><a href="#glossary">Glossary</a></nav>
+<nav aria-label="Lessons"><a href="#functions">Functions</a><a href="#curves">Curve fitting</a><a href="#laptop">MacBook prices</a><a href="#learning">Learning</a><a href="#neuron">Neurons</a><a href="#network">Networks</a><a href="#backprop">Backpropagation</a><a href="#letters">Learning language</a><a href="#nextword">Next words</a><a href="#meaning">Meaning</a><a href="#attention">Attention</a><a href="#reading">Reading</a><a href="#llm">Inside an LLM</a><a href="#assistant">Assistants</a><a href="#wrapup">Wrapping it up</a><a href="#glossary">Glossary</a></nav><div id="prog" aria-hidden="true"><i></i></div>
 
 <section id="functions"><div class="in two">
-<div><h2>A function lets you predict what you haven't seen</h2>
+<div><div><p class="step">Lesson 1 of 15, about 2 minutes</p><h2>A function lets you predict what you haven't seen</h2></div>
 <p>Three times three is 9. Three times four is 12. You have probably never memorized three times 100, yet you know it's 300, because you know the <em>rule</em>.</p>
 <p>A rule that turns an input into an output is a <b>function</b>. This one is written <b>y = 3 × x</b>. Plot its answers and they fall on a straight line, so the line holds every answer, including ones nobody has worked out yet.</p>
 <p>If you know one coordinate, you can find the other. Go up from x to the line and across to read y, or start at y and come back.</p>
@@ -90,7 +94,7 @@ input[type=text]{width:100%;min-height:46px;margin-top:6px;padding:8px 12px;font
 </div></section>
 
 <section id="curves" class="tint"><div class="in">
-<div class="two" style="align-items:start"><h2>When points don't sit on a line, bend it</h2>
+<div class="two" style="align-items:start"><div><p class="step">Lesson 2 of 15, about 4 minutes</p><h2>When points don't sit on a line, bend it</h2></div>
 <div><p>With a times table you know the rule and work out the points. Real life is the other way around: you have scattered points and must <em>find</em> the rule. That is <b>curve fitting</b>.</p>
 <p>A straight line can't follow a bend, so add more ingredients: x², x³, x⁴. Each power adds another possible bend. A sum of these is called a <b>polynomial</b>.</p></div></div>
 <div class="two" style="margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">
@@ -107,7 +111,7 @@ input[type=text]{width:100%;min-height:46px;margin-top:6px;padding:8px 12px;font
 </div></section>
 
 <section id="laptop"><div class="in">
-<div class="two" style="align-items:start"><div><h2>Turn a word problem into a small network</h2>
+<div class="two" style="align-items:start"><div><div><p class="step">Lesson 3 of 15, about 5 minutes</p><h2>Turn a word problem into a small network</h2></div>
 <p>You buy the same MacBook in four cities and pay a slightly different price each time. Could you predict the price in a fifth city, Denver, before you go?</p>
 <p>First decide what might explain the difference. Here we'll use two inputs: the local sales tax, and how expensive the city is on a scale of 0 to 10.</p></div>
 <div><h3>In words</h3><p>The price is a starting amount, plus something for tax, plus something for how expensive the city is.</p>
@@ -124,6 +128,10 @@ input[type=text]{width:100%;min-height:46px;margin-top:6px;padding:8px 12px;font
 <p style="margin-top:16px">Typical miss <span class="big" id="mr"></span><br>Loss <b id="ml"></b></p><p class="note" id="msay" aria-live="polite"></p>
 <p class="note">Prices, tax rates and city costs are sample figures. Four purchases are enough to show the method, but far too few to trust in real life.</p></div></div>
 
+<div class="two" style="margin-top:48px;align-items:start"><div><h3>A residual is what the model failed to explain</h3>
+<p>Residual = price paid − price predicted. If you paid $1,139 and the model said $1,120, the residual is +$19: it guessed too low. A negative residual means it guessed too high.</p></div>
+<div><h3>The loss rolls the residuals into one number</h3><p>Square each residual so that highs and lows can't cancel out, then take the average. Training means changing the weights to make this one number smaller. The “typical miss” is its square root, which puts it back into dollars.</p></div></div>
+
 <h2 style="margin-top:52px">You against the machine</h2>
 <div class="two" style="align-items:start"><div><p>First, tune the three sliders by hand and get the typical miss as low as you can. It's tricky, because fixing one city often spoils another.</p>
 <p>Then press “Let it train itself”. The computer starts from zero. It checks all the residuals, works out which way to turn each weight, and turns them all a little at once. One full pass through the examples is called an <b>epoch</b>. Then it does another, and another.</p>
@@ -132,11 +140,7 @@ input[type=text]{width:100%;min-height:46px;margin-top:6px;padding:8px 12px;font
 <div><div class="play"><p>Your best miss<br><span class="big" id="yb"></span><br><span class="note" id="ym"></span></p><p>The machine's miss<br><span class="big" id="mb"></span><br><span class="note" id="me"></span></p></div>
 <svg id="mch" viewBox="0 0 600 290" role="img" aria-label="The machine's typical miss falling over training epochs, with your best as a dashed line" style="margin-top:14px"></svg></div></div>
 
-<div class="two" style="margin-top:48px;align-items:start"><div><h3>A residual is what the model failed to explain</h3>
-<p>Residual = price paid − price predicted. If you paid $1,139 and the model said $1,120, the residual is +$19: it guessed too low. A negative residual means it guessed too high.</p></div>
-<div><h3>The loss rolls the residuals into one number</h3><p>Square each residual so that highs and lows can't cancel out, then take the average. Training means changing the weights to make this one number smaller. The “typical miss” is its square root, which puts it back into dollars.</p></div></div>
-
-<h2 style="margin-top:52px">A matrix does every city at once</h2>
+<details class="deep"><summary><b>Go deeper:</b> the matrix and the PyTorch code</summary><div><h3 class="dh">A matrix does every city at once</h3>
 <p>Instead of working out four equations one by one, stack the inputs into a grid, a <b>matrix</b>, and multiply it by the weights. These numbers follow the sliders above.</p>
 <div style="overflow-x:auto"><div id="mx"></div></div>
 <p style="margin-top:16px">Large networks are mostly this, with far bigger grids. Graphics chips are built to do it quickly, which is why AI runs on them.</p>
@@ -164,11 +168,12 @@ for epoch in range(400):
 
 denver = torch.tensor([[8.8, 6.0]])
 print(model(denver - mean).item())</pre></div></div>
+</div></details>
 </div></section>
 
 <section id="learning" class="tint"><div class="in two">
-<div><h2>Learning is walking downhill</h2>
-<p>How does the computer know which way to turn a weight? Think of each weight as a knob. Imagine trying every setting of one knob and plotting the loss each time. You get a landscape, and the best setting is at the bottom of the deepest valley.</p>
+<div><div><p class="step">Lesson 4 of 15, about 2 minutes</p><h2>Learning is walking downhill</h2></div>
+<p>How does the computer know which way to turn a weight? Think of a weight as a knob you can turn. Imagine trying every setting of one weight and plotting the loss each time. You get a landscape, and the best setting is at the bottom of the deepest valley.</p>
 <p>The computer can't see the whole landscape. It can only feel the slope under its feet, which is called the <b>gradient</b>. So it takes a step downhill, feels again, and repeats. This is <b>gradient descent</b>.</p>
 <p>The <b>learning rate</b> sets the step size. Too small and it crawls; too large and it leaps over the valley. Try both, and try other starting points: some lead to a shallower valley.</p></div>
 <div><svg id="hill" viewBox="0 0 600 330" role="img" aria-label="A loss curve with two valleys and a ball"></svg>
@@ -178,21 +183,21 @@ print(model(denver - mean).item())</pre></div></div>
 </div></section>
 
 <section id="neuron"><div class="in two">
-<div><h2>A neuron weighs up evidence</h2>
+<div><div><p class="step">Lesson 5 of 15, about 2 minutes</p><h2>A neuron weighs up evidence</h2></div>
 <p>You have already used a neuron to price a laptop. It multiplies each input by a weight, adds everything up, and adds a bias.</p>
 <p>A positive weight means “this counts in favor”. A negative weight means “this counts against”. The bias is how inclined it is to say yes before seeing anything.</p>
 <p>Finally it bends the total with an <b>activation function</b>. This one squashes any number into the range 0 to 1. That bend matters: without it, stacking neurons would only ever give you another straight line.</p></div>
 <div><h3>Should I take an umbrella?</h3><svg id="neu" viewBox="0 0 600 250" role="img" aria-label="Two inputs feeding one neuron"></svg>
 <div class="play" style="align-items:start"><div>
 <label for="n1">Dark clouds <b id="n1v"></b></label><input type="range" id="n1" min="0" max="1" step="0.1" value="0.8">
-<label for="n2">Short walk <b id="n2v"></b></label><input type="range" id="n2" min="0" max="1" step="0.1" value="0.3"></div><div>
+<label for="n2">Hands already full <b id="n2v"></b></label><input type="range" id="n2" min="0" max="1" step="0.1" value="0.3"></div><div>
 <label for="w1">Weight on clouds <b id="w1v"></b></label><input type="range" id="w1" min="-6" max="6" step="0.5" value="5">
-<label for="w2">Weight on short walk <b id="w2v"></b></label><input type="range" id="w2" min="-6" max="6" step="0.5" value="-3">
-<label for="nb">Bias <b id="nbv"></b></label><input type="range" id="nb" min="-6" max="6" step="0.5" value="-1"></div></div><p class="try"><b>Try this:</b> make a neuron that says “Take it” only when it’s cloudy <em>and</em> the walk is long.</p></div>
+<label for="w2">Weight on hands full <b id="w2v"></b></label><input type="range" id="w2" min="-6" max="6" step="0.5" value="-3">
+<label for="nb">Bias <b id="nbv"></b></label><input type="range" id="nb" min="-6" max="6" step="0.5" value="-1"></div></div><p class="try"><b>Try this:</b> make a neuron that says “Take it” only when it’s cloudy <em>and</em> your hands are free.</p></div>
 </div></section>
 
 <section id="network" class="sun"><div class="in two">
-<div><h2>Layers turn straight cuts into shapes</h2>
+<div><div><p class="step">Lesson 6 of 15, about 2 minutes</p><h2>Layers turn straight cuts into shapes</h2></div>
 <p>One neuron can only split the world with a straight cut. Put several side by side in a <b>hidden layer</b>, let another neuron combine their answers, and the cuts join into curves and islands.</p>
 <p>Here the network must color the map so that blue dots sit on blue and red dots on red. Nobody tells it the shape. Train it on the ring with one hidden neuron, then with six.</p>
 <p>“Deep” learning means many such layers. Early ones tend to pick out simple patterns, and later ones combine them into more complex ones.</p></div>
@@ -204,7 +209,7 @@ print(model(denver - mean).item())</pre></div></div>
 </div></section>
 
 <section id="backprop"><div class="in">
-<div class="two"><div><h2>Backpropagation shares out the blame</h2></div>
+<div class="two"><div><div><p class="step">Lesson 7 of 15, about 3 minutes</p><h2>Backpropagation shares out the blame</h2></div></div>
 <p>Imagine a relay team loses a race. To improve, you need to know how much time each runner lost. Backpropagation does that for weights. It starts at the mistake and works backward, multiplying the effects along the way, until every weight knows its share. Each weight then changes a little to shrink the mistake. In calculus this is called the chain rule.</p></div>
 <div style="overflow-x:auto"><svg id="bp" viewBox="0 0 1000 270" role="img" aria-label="Input to hidden neuron to output to loss, with values and gradients" style="margin-top:24px;min-width:640px"></svg></div>
 <div class="two" style="align-items:start;margin-top:8px"><div><p class="say" id="bsay" aria-live="polite"></p>
@@ -213,7 +218,7 @@ print(model(denver - mean).item())</pre></div></div>
 </div></section>
 
 <section id="letters" class="sun"><div class="in">
-<h2>The same problem, learned as language</h2>
+<div><p class="step">Lesson 8 of 15, about 4 minutes</p><h2>The same problem, learned as language</h2></div>
 <ol class="flow" style="margin-top:20px">
 <li><h3>A line</h3><p>Learned a times table. Predicts the next multiple.</p></li>
 <li><h3>A curve</h3><p>Learned the shape of scattered points. Predicts a point in between.</p></li>
@@ -241,7 +246,7 @@ print(model(denver - mean).item())</pre></div></div>
 </div></section>
 
 <section id="nextword" class="tint"><div class="in two">
-<div><h2>A language model guesses the next word</h2>
+<div><div><p class="step">Lesson 9 of 15, about 2 minutes</p><h2>A language model guesses the next word</h2></div>
 <p>Letters are a slow way to write, so let’s move up to whole words. The game is the same: show a model some words, ask what comes next, and measure how wrong it was. No one has to label anything, because the text itself holds the answer.</p>
 <p>This miniature one is simpler than the letter network. It just counted which word follows which in fourteen short sentences. Choose a word, or let it write.</p>
 <p><b>Temperature</b> sets how adventurous the choice is. Low sticks to the favorite; high gives unlikely words more of a chance.</p>
@@ -252,15 +257,15 @@ print(model(denver - mean).item())</pre></div></div>
 </div></section>
 
 <section id="meaning"><div class="in two">
-<div><h2>Words become places on a map</h2>
+<div><div><p class="step">Lesson 10 of 15, about 2 minutes</p><h2>Words become places on a map</h2></div>
 <p>Networks only handle numbers, so text is first cut into <b>tokens</b>: whole words, pieces of words, or punctuation. Each token then gets a list of numbers called an <b>embedding</b>.</p>
-<p>Think of the list as a position on a map. The positions are learned, like every other knob, and words used in similar ways drift close together.</p>
+<p>Think of the list as a position on a map. The positions are learned during training, just like weights, and words used in similar ways drift close together.</p>
 <p>Select a word to see its nearest neighbors. This map has two directions; real models use hundreds or thousands, which leaves room for many shades of meaning at once.</p></div>
 <div><svg id="emb" viewBox="0 0 600 420" role="group" aria-label="Map of words where similar words are close"></svg><p class="note" id="esay" aria-live="polite"></p><p class="note">Positions placed by hand to illustrate the idea.</p></div>
 </div></section>
 
 <section id="attention" class="sun"><div class="in">
-<div class="two"><h2>Attention lets each word look back at the others</h2>
+<div class="two"><div><p class="step">Lesson 11 of 15, about 1 minute</p><h2>Attention lets each word look back at the others</h2></div>
 <p>“Bat” has one starting position on the map, but two meanings. With <b>attention</b>, each token scores the tokens before it for relevance, then blends in information from the ones that matter. Its position shifts to fit the sentence.</p></div>
 <div class="words" id="aw"></div><p id="asay" aria-live="polite"></p>
 <div class="row" id="ab"></div>
@@ -268,7 +273,7 @@ print(model(denver - mean).item())</pre></div></div>
 </div></section>
 
 <section id="reading" class="tint"><div class="in">
-<div class="two" style="align-items:start"><div><h2>Now let it read an encyclopedia</h2>
+<div class="two" style="align-items:start"><div><div><p class="step">Lesson 12 of 15, about 3 minutes</p><h2>Now let it read an encyclopedia</h2></div>
 <p>The letter model practiced on eight sentences. A large language model practices on encyclopedias, books, websites and computer code. The exercise is the same: cover the next word, guess it, check, and nudge the weights.</p>
 <p>Guessing well takes more than spelling. To fill in “The capital of France is …”, it helps to have picked up a fact. To finish a sum, it helps to have picked up arithmetic. Nobody writes those lessons out. Knowledge is absorbed because it makes the guesses better.</p>
 <p>The encyclopedia isn't stored inside like a file. What remains is the weights, shaped by everything it read. Text it saw many times can still be memorized nearly word for word.</p></div>
@@ -280,11 +285,11 @@ print(model(denver - mean).item())</pre></div></div>
 <li><h3>Later, you ask</h3><code>What's the capital of France?</code><p>Your question becomes the text so far. The weights no longer change.</p></li>
 <li><h3>It predicts what comes next</h3><code>The capital of France is Paris.</code><p>A correct answer is the likeliest way to continue, so that is what it writes, one token at a time.</p></li></ol>
 <h2 style="margin-top:52px">“Large” is the main difference</h2>
-<div class="flow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px 32px"><p><span class="big">3</span><br>knobs in the MacBook price model</p><p><span class="big" id="lk"></span><br>knobs in the letter model that spells those prices</p><p><span class="big">175 billion</span><br>knobs in GPT-3, published by OpenAI in 2020</p></div>
+<div class="flow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px 32px"><p><span class="big">3</span><br>weights and biases in the MacBook price model</p><p><span class="big" id="lk"></span><br>in the letter model that spells those prices</p><p><span class="big">175 billion</span><br>in GPT-3, published by OpenAI in 2020</p></div>
 <p style="margin-top:20px">GPT-3 trained on about 300 billion tokens. English Wikipedia made up only about 3% of that mix. <a href="https://arxiv.org/abs/2005.14165" style="color:var(--pos)">Figures from the GPT-3 paper</a></p>
 </div></section>
 
-<section id="llm"><div class="in"><h2>What happens when you press send</h2>
+<section id="llm"><div class="in"><div><p class="step">Lesson 13 of 15, about 2 minutes</p><h2>What happens when you press send</h2></div>
 <p>A large language model puts all of these pieces together in a design called a <b>transformer</b>. Here is one trip through it.</p>
 <ol class="flow">
 <li><h3>Cut the text into tokens</h3><code>The | cat | sat | on | the</code><p>Each token is looked up by its ID number.</p></li>
@@ -292,10 +297,10 @@ print(model(denver - mean).item())</pre></div></div>
 <li><h3>Pass through many layers</h3><code>attention → network → repeat</code><p>Attention moves information between tokens. An ordinary neural network then processes each one. Big models repeat this dozens of times.</p></li>
 <li><h3>Score every possible next token</h3><code>mat 41%  sofa 17%  floor 12% …</code><p>The last position is turned into a probability for each token in the vocabulary. These figures are examples.</p></li>
 <li><h3>Pick one</h3><code>→ mat</code><p>Temperature comes in here, which is why the same question can get different answers.</p></li>
-<li><h3>Add it and go again</h3><code>The cat sat on the mat → ?</code><p>The answer you read is this loop, run once per token. The knobs don't change while it runs; they only change in training.</p></li>
+<li><h3>Add it and go again</h3><code>The cat sat on the mat → ?</code><p>The answer you read is this loop, run once per token. The weights don't change while it runs; they only change in training.</p></li>
 </ol></div></section>
 
-<section id="assistant" class="tint"><div class="in"><h2>From text predictor to assistant</h2>
+<section id="assistant" class="tint"><div class="in"><div><p class="step">Lesson 14 of 15, about 2 minutes</p><h2>From text predictor to assistant</h2></div>
 <ol class="flow">
 <li><h3>Pretraining</h3><p>This is the reading stage from above: predicting the next token across a vast amount of text. The result can continue any text, but isn’t yet good at conversation.</p></li>
 <li><h3>Learning from examples</h3><p>It is trained further on good conversations, so that it answers a question instead of just continuing the text.</p></li>
@@ -303,11 +308,11 @@ print(model(denver - mean).item())</pre></div></div>
 </ol>
 <h2 style="margin-top:56px">Why it can be fluent and wrong</h2>
 <div class="two" style="align-items:start"><p>Go back to the letter reader and paint a random scribble. It will still name a letter, sometimes confidently, because naming a letter is all it can do. A language model likewise produces a plausible next token whether or not it has good grounds for it. Confident mistakes are called <b>hallucinations</b>.</p>
-<p>A basic model also isn't looking anything up. What it knows is spread across its knobs, fixed when training ended, unless it's given documents or tools such as search. And although we know every calculation it does, explaining <em>why</em> it gave a particular answer is still an open research problem.</p></div>
+<p>A basic model also isn't looking anything up. What it knows is spread across its weights, fixed when training ended, unless it's given documents or tools such as search. And although we know every calculation it does, explaining <em>why</em> it gave a particular answer is still an open research problem.</p></div>
 </div></section>
 
 <section id="wrapup"><div class="in">
-<div class="two" style="align-items:start"><div><h2>Wrapping&nbsp;it&nbsp;up: back to the starting line</h2>
+<div class="two" style="align-items:start"><div><div><p class="step">Lesson 15 of 15, about 3 minutes</p><h2>Wrapping&nbsp;it&nbsp;up: back to the starting line</h2></div>
 <p>This page opened with a small network that recognized painted letters, and a question: how does it do that? You now have every piece of the answer.</p>
 <p>It's the MacBook equation, <b>weights × inputs + bias</b>, done in two rounds with a bend after each one. Change the letter and every number below changes with it.</p>
 <div class="row" id="wl"></div></div>
@@ -325,14 +330,16 @@ p = softmax(z)</pre>
 <div class="two wm"><div><h3>Each letter adds up the hidden neurons</h3><p>Same equation, second round. This time the inputs are the eight hidden values, and the total is that letter's score, z. Choose a letter to see its sum.</p></div>
 <div><div class="row" id="wk" style="margin-top:0"></div><p class="sum" id="ws2"></p><p class="big" id="wz"></p></div></div>
 
-<div class="two wm"><div><h3>Softmax turns scores into percentages</h3><p>Scores can be negative, and they don't add up to anything tidy. So each one becomes e<sup>z</sup>, where e is about 2.718. That makes every score positive and stretches the gaps between them. Divide each by the total, and the four shares add up to 100%.</p></div>
+<div class="two wm"><div><h3>The highest score wins</h3><p>The four scores become percentages, and the letter with the biggest share is the network’s guess.</p></div><p class="big" id="wg2"></p></div>
+<details class="deep"><summary><b>Go deeper:</b> how scores become percentages, and how it was trained</summary><div><div class="two wm"><div><h3>Softmax turns scores into percentages</h3><p>Scores can be negative, and they don't add up to anything tidy. So each one becomes e<sup>z</sup>, where e is about 2.718. That makes every score positive and stretches the gaps between them. Divide each by the total, and the four shares add up to 100%.</p></div>
 <table><thead><tr><th>Letter</th><th>Score z</th><th>e<sup>z</sup></th><th>Share</th></tr></thead><tbody id="wt"></tbody></table></div>
 
-<div class="two wm"><div><h3>Training set all 244 knobs</h3><p>When you opened the page, the network practiced on 7,000 examples of the four letters, with up to four random squares flipped in each one. After every example, backpropagation nudged all the knobs a little to lower the loss.</p>
+<div class="two wm"><div><h3>Training set all 244 numbers</h3><p>When you opened the page, the network practiced on 7,000 examples of the four letters, with up to four random squares flipped in each one. After every example, backpropagation nudged all the weights and biases a little to lower the loss.</p>
 <p>Here the loss is <b>−log(share of the correct letter)</b>. It is close to 0 when the network is confident and right, and large when it is confident and wrong.</p><p id="wls"></p></div>
-<table><thead><tr><th>Part</th><th>Weights</th><th>Biases</th><th>Knobs</th></tr></thead><tbody><tr><td>Squares to hidden</td><td>8 × 25 = 200</td><td>8</td><td>208</td></tr><tr><td>Hidden to letters</td><td>4 × 8 = 32</td><td>4</td><td>36</td></tr><tr><td>Whole network</td><td>232</td><td>12</td><td>244</td></tr></tbody></table></div>
+<table><thead><tr><th>Part</th><th>Weights</th><th>Biases</th><th>Total</th></tr></thead><tbody><tr><td>Squares to hidden</td><td>8 × 25 = 200</td><td>8</td><td>208</td></tr><tr><td>Hidden to letters</td><td>4 × 8 = 32</td><td>4</td><td>36</td></tr><tr><td>Whole network</td><td>232</td><td>12</td><td>244</td></tr></tbody></table></div>
+</div></details>
 <p class="note" style="margin-top:28px">Numbers are rounded for display, so a sum may look off by a few hundredths.</p>
-<h3 style="margin-top:36px;font-size:24px">So, how does it do that?</h3><p>It multiplies, adds and bends, using weights it tuned by shrinking its own mistakes. A large language model does the same thing, with billions more knobs.</p>
+<h3 style="margin-top:36px;font-size:24px">So, how does it do that?</h3><p>It multiplies, adds and bends, using weights it tuned by shrinking its own mistakes. A large language model does the same thing, with billions more weights.</p>
 </div></section>
 
 <footer id="glossary" class="sun"><div class="in"><h2>The words worth keeping</h2><div id="gl"></div></div></footer>
@@ -343,6 +350,13 @@ const $=i=>document.getElementById(i),f=(v,d=2)=>v.toFixed(d).replace(/^-(?=[0.]
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const sig=v=>1/(1+Math.exp(-v)),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const softmax=z=>{const m=Math.max(...z),e=z.map(v=>Math.exp(v-m)),s=e.reduce((a,b)=>a+b);return e.map(v=>v/s)};
+
+// ---- Progress: mark the lesson being read
+const links=[...document.querySelectorAll('nav a')],secs=links.map(a=>$(a.hash.slice(1)));let cur=-2;
+const place=()=>{let k=-1;secs.forEach((q,i)=>{if(q.getBoundingClientRect().top<innerHeight*.4)k=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=secs.length-1;if(k===cur)return;cur=k;
+ links.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));const n=links[0].parentNode,a=links[Math.max(0,k)];n.scrollTo({left:a.offsetLeft-n.clientWidth/2+a.offsetWidth/2,behavior:still?'auto':'smooth'});
+ document.querySelector('#prog i').style.width=Math.min(100,(k+1)/15*100)+'%'};
+addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
 
 // ---- Letter reader: 25 inputs, 8 hidden (tanh), 4 outputs (softmax), trained on load
 const L={X:'1000101010001000101010001',O:'0111010001100011000101110',T:'1111100100001000010000100',L:'1000010000100001000011111'},names=Object.keys(L),pats=names.map(k=>[...L[k]].map(Number));
@@ -363,6 +377,7 @@ const wrap=()=>{const ink=shown(),{h,p}=run(ink),best=p.indexOf(Math.max(...p)),
  $('ws1').innerHTML=(on.length?on.map(i=>col(W1[wsel][i])).join(' + ')+' + ':'')+`<span>bias ${f(B1[wsel])}</span> = <b>${f(t)}</b>`;$('wh').textContent=`tanh(${f(t)}) = ${f(h[wsel])}`;
  $('ws2').innerHTML=h.map((v,j)=>`<span>(<span class="${W2[k][j]<0?'n':'p'}">${f(W2[k][j])}</span> × ${f(v)})</span>`).join(' + ')+` + <span>bias ${f(B2[k])}</span>`;$('wz').textContent=`Score for ${names[k]} = ${f(z[k])}`;
  $('wt').innerHTML=names.map((n,i)=>`<tr><td>${n}</td><td>${f(z[i])}</td><td>${big(ez[i])}</td><td>${(p[i]*100).toFixed(1)}%</td></tr>`).join('')+`<tr><td>Total</td><td></td><td>${big(tot)}</td><td>100%</td></tr>`;
+ $('wg2').textContent=`${names[best]}, ${(p[best]*100).toFixed(0)}%`;
  $('wls').textContent=`For the squares painted now, if the correct letter is ${names[k]}, the loss is −log(${p[k]<.001?'under 0.001':p[k].toFixed(3)}) = ${f(-Math.log(p[k]))}.`};
 const hero=()=>{wrap();const{h,p}=run(ink),any=ink.some(Boolean),best=p.indexOf(Math.max(...p));
  cells.forEach((c,i)=>{c.classList.toggle('on',!!ink[i]);c.setAttribute('aria-pressed',!!ink[i])});
@@ -381,7 +396,7 @@ $('wl').innerHTML=$('presets').innerHTML;$('wl').onclick=e=>{wlet=null;$('preset
 $('wn').onclick=e=>{const k=e.target.dataset.k;if(k!=null){wsel=+k;wrap();$('wn').children[k].focus({preventScroll:true})}};
 $('wk').onclick=e=>{const k=e.target.dataset.k;if(k!=null){wlet=+k;wrap();$('wk').children[k].focus({preventScroll:true})}};
 $('wg').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i!=null){ink=[...shown()];fresh=false;ink[i]=1-ink[i];wlet=null;hero()}};
-hero();
+hero();place();
 
 // ---- Functions
 const fun=()=>{const x=+$('fx').value,k=+$('fm').value,mxx=Math.max(12,x*1.15),my=mxx*6,px=v=>70+v/mxx*510,py=v=>315-v/my*295,y=k*x,xs=[1,2,3,4].filter(v=>v!==x);
@@ -441,7 +456,7 @@ const F=x=>.1*x**4-.8*x**2+.25*x+2.2,G=x=>.4*x**3-1.6*x+.25,starts=[-.2,2.9,-3,.
 let si=0,ball=starts[0],trail=[ball];
 const hx=v=>300+v*88,hY=v=>285-v*62;
 const hill=()=>{let d='';for(let x=-3.3;x<=3.3;x+=.05)d+=(d?'L':'M')+hx(x).toFixed(1)+' '+hY(F(x)).toFixed(1);const g=G(ball),s=.6;
- $('hill').innerHTML=`<path d="${d}L${hx(3.3)} 300H${hx(-3.3)}Z" fill="var(--pos)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="3"/>`+trail.map(x=>`<circle cx="${hx(x)}" cy="${hY(F(x))}" r="5" fill="var(--pos)" opacity=".6"/>`).join('')+`<line x1="${hx(ball-s)}" y1="${hY(F(ball)-g*s)}" x2="${hx(ball+s)}" y2="${hY(F(ball)+g*s)}" stroke="var(--neg)" stroke-width="3"/><circle cx="${hx(ball)}" cy="${hY(F(ball))}" r="13" fill="var(--neg)"/><text x="300" y="324" font-size="17" text-anchor="middle">Knob setting</text><text x="300" y="22" font-size="17" text-anchor="middle">Higher = more wrong</text>`;
+ $('hill').innerHTML=`<path d="${d}L${hx(3.3)} 300H${hx(-3.3)}Z" fill="var(--pos)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="3"/>`+trail.map(x=>`<circle cx="${hx(x)}" cy="${hY(F(x))}" r="5" fill="var(--pos)" opacity=".6"/>`).join('')+`<line x1="${hx(ball-s)}" y1="${hY(F(ball)-g*s)}" x2="${hx(ball+s)}" y2="${hY(F(ball)+g*s)}" stroke="var(--neg)" stroke-width="3"/><circle cx="${hx(ball)}" cy="${hY(F(ball))}" r="13" fill="var(--neg)"/><text x="300" y="324" font-size="17" text-anchor="middle">Weight setting</text><text x="300" y="22" font-size="17" text-anchor="middle">Higher = more wrong</text>`;
  $('lrv').textContent=(+$('lr').value).toFixed(2);const n=trail.length-1;
  $('hillsay').textContent=`Steps: ${n}. Loss ${f(F(ball))}, slope ${f(g)}. `+(Math.abs(g)<.05?(ball<0?'The ground is flat, and this is the deepest valley.':'The ground is flat, but the valley on the left is deeper. From here, every small step looks worse.'):`The ground tilts, so the next step goes ${g>0?'left':'right'}.`)};
 const step=()=>{ball=Math.max(-3.3,Math.min(3.3,ball-$('lr').value*G(ball)));trail.push(ball)};
@@ -452,7 +467,7 @@ $('hnew').onclick=()=>{ball=starts[++si%4];trail=[ball];hill()};$('lr').oninput=
 const nid=['n1','n2','w1','w2','nb'];
 const neu=()=>{const[a,b,u,v,c]=nid.map(i=>+$(i).value),s=a*u+b*v+c,o=sig(s);nid.forEach(i=>$(i+'v').textContent=f(+$(i).value,1));
  const ln=(y,w)=>`<line x1="140" y1="${y}" x2="330" y2="125" stroke="var(--${w<0?'neg':'pos'})" stroke-width="${1+Math.abs(w)*1.6}"/>`;
- $('neu').innerHTML=ln(60,u)+ln(190,v)+`<line x1="330" y1="125" x2="500" y2="125" stroke="var(--ink)" stroke-width="3"/>`+[[60,a,'Clouds'],[190,b,'Short walk']].map(([y,t,l])=>`<circle cx="120" cy="${y}" r="36" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="120" y="${y+8}" font-size="22" font-weight="700" text-anchor="middle">${f(t,1)}</text><text x="120" y="${y-44}" font-size="17" text-anchor="middle">${l}</text>`).join('')+`<circle cx="330" cy="125" r="50" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="330" y="120" font-size="16" text-anchor="middle">Total</text><text x="330" y="145" font-size="23" font-weight="700" text-anchor="middle">${f(s,1)}</text><circle cx="520" cy="125" r="56" fill="var(--bg)"/><circle cx="520" cy="125" r="56" fill="var(--pos)" fill-opacity="${(o*.45).toFixed(2)}" stroke="var(--ink)" stroke-width="3"/><text x="520" y="134" font-size="28" font-weight="700" text-anchor="middle">${Math.round(o*100)}%</text><text x="520" y="212" font-size="18" text-anchor="middle">${o>.5?'Take it':'Leave it'}</text>`};
+ $('neu').innerHTML=ln(60,u)+ln(190,v)+`<line x1="330" y1="125" x2="500" y2="125" stroke="var(--ink)" stroke-width="3"/>`+[[60,a,'Clouds'],[190,b,'Hands full']].map(([y,t,l])=>`<circle cx="120" cy="${y}" r="36" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="120" y="${y+8}" font-size="22" font-weight="700" text-anchor="middle">${f(t,1)}</text><text x="120" y="${y-44}" font-size="17" text-anchor="middle">${l}</text>`).join('')+`<circle cx="330" cy="125" r="50" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="330" y="120" font-size="16" text-anchor="middle">Total</text><text x="330" y="145" font-size="23" font-weight="700" text-anchor="middle">${f(s,1)}</text><circle cx="520" cy="125" r="56" fill="var(--bg)"/><circle cx="520" cy="125" r="56" fill="var(--pos)" fill-opacity="${(o*.45).toFixed(2)}" stroke="var(--ink)" stroke-width="3"/><text x="520" y="134" font-size="28" font-weight="700" text-anchor="middle">${Math.round(o*100)}%</text><text x="520" y="212" font-size="18" text-anchor="middle">${o>.5?'Take it':'Leave it'}</text>`};
 nid.forEach(i=>$(i).oninput=neu);neu();
 
 // ---- Playground: 2 inputs, H tanh, 1 sigmoid, Adam
@@ -467,7 +482,7 @@ const tmpc=document.createElement('canvas');tmpc.width=tmpc.height=60;
 const pdraw=()=>{const c=$('pg'),S=c.width=c.height=560,q=c.getContext('2d'),tq=tmpc.getContext('2d'),im=tq.createImageData(60,60);
  for(let i=0;i<3600;i++){const o=out((i%60+.5)/30-1,1-((i/60|0)+.5)/30),b=o>.5;im.data.set([b?31:217,b?79:45,b?224:37,Math.abs(o-.5)*2*150+12],i*4)}tq.putImageData(im,0,0);q.fillStyle='#fff';q.fillRect(0,0,S,S);q.drawImage(tmpc,0,0,S,S);
  let ok=0;for(const[x,y,t]of pts){ok+=(out(x,y)>.5)==t;q.beginPath();q.arc((x+1)*S/2,(1-y)*S/2,8,0,7);q.fillStyle=t?'#1f4fe0':'#d92d25';q.fill();q.lineWidth=3;q.strokeStyle='#fff';q.stroke()}
- $('pacc').textContent=Math.round(ok/pts.length*100)+'%';$('pn').textContent=`${tick} epochs, ${th.length} knobs`;$('pgo').textContent=left?'Pause':'Train'};
+ $('pacc').textContent=Math.round(ok/pts.length*100)+'%';$('pn').textContent=`${tick} epochs, ${th.length} weights and biases`;$('pgo').textContent=left?'Pause':'Train'};
 const loop=()=>{const k=still?left:Math.min(6,left);for(let i=0;i<k;i++)learn();left-=k;pdraw();if(left)anim=requestAnimationFrame(loop)};
 const stop=()=>{left=0;cancelAnimationFrame(anim)};
 $('pgo').onclick=()=>{if(left){stop();pdraw()}else{left=900;loop()}};$('prs').onclick=()=>{stop();reset()};
@@ -571,7 +586,7 @@ const att=k=>{const s=A[k];$('aw').innerHTML=s.map(([w,p],i)=>i===7?`<span style
  const t=s.slice(0,7).sort((a,b)=>b[1]-a[1]);$('asay').textContent=`Here “bat” draws most on “${t[0][0]}” and “${t[1][0]}”, so it shifts towards ${k==='Sport'?'sports equipment':'the animal'}. The remaining ${s[7][1]}% stays on “bat” itself.`};
 group('ab',Object.keys(A),'Sport',att);att('Sport');
 
-$('gl').innerHTML=[['Models and fitting',[['Function','A rule that turns an input into an output, such as y = 3 × x.'],['Model','A function used to make predictions about something real.'],['Polynomial','A sum of powers of x, such as x, x² and x³, each with its own weight.'],['Curve fitting','Finding the weights that bring a curve close to a set of points.'],['Weight','A number that sets how much an input counts.'],['Bias','A number added on at the end: the starting amount.'],['Parameter','Any of the numbers a model learns, meaning its weights and biases. This page also calls them knobs.'],['Residual','The actual answer minus the predicted one.'],['Overfitting','Chasing the practice examples so closely that new predictions get worse.']]],
+$('gl').innerHTML=[['Models and fitting',[['Function','A rule that turns an input into an output, such as y = 3 × x.'],['Model','A function used to make predictions about something real.'],['Polynomial','A sum of powers of x, such as x, x² and x³, each with its own weight.'],['Curve fitting','Finding the weights that bring a curve close to a set of points.'],['Weight','A number that sets how much an input counts.'],['Bias','A number added on at the end: the starting amount.'],['Parameter','Any of the numbers a model learns: its weights and its biases.'],['Residual','The actual answer minus the predicted one.'],['Overfitting','Chasing the practice examples so closely that new predictions get worse.']]],
 ['Neural networks',[['Neuron','A small unit that multiplies inputs by weights, adds them up with a bias, and usually bends the result.'],['Neural network','Many neurons connected together, usually in layers.'],['Hidden layer','Neurons between the input and the output.'],['Activation function','The bend applied to a neuron’s total. Tanh is one example.'],['Matrix','A grid of numbers. It lets a computer handle many weights and inputs in one go.'],['Softmax','Turns a list of scores into percentages that add up to 100%.']]],
 ['Training',[['Training','Adjusting the parameters, using data.'],['Loss','A single number for how wrong the model is.'],['Epoch','One full pass through all the training examples. The MacBook model trained for 400 epochs.'],['Gradient','Which way, and how strongly, the loss changes when a parameter changes.'],['Gradient descent','Repeatedly nudging every parameter downhill, toward a lower loss.'],['Learning rate','How big each nudge is.'],['Backpropagation','The efficient way to find every parameter’s gradient, working backward from the error.']]],
 ['Language models',[['Large language model (LLM)','A very large neural network trained to predict the next token of text.'],['Token','A chunk of text: a word, part of a word or punctuation.'],['Embedding','A list of numbers that places a token on a map of meaning.'],['Attention','How tokens draw information from one another.'],['Transformer','The design behind most of today’s language models: attention and small networks, stacked.'],['Pretraining','The first and longest reading stage, predicting the next token across huge amounts of text.'],['Inference','Using the finished model. The parameters stay put.'],['Temperature','How adventurous the model is when it picks the next token.'],['Context window','The most text a model can take into account at once.'],['Hallucination','A confident answer that is wrong or made up.']]],
