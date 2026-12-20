@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How AI works</title>
+<meta name="claude:search" content="An interactive course for middle and high school students on neural networks and large language models. Readers start from a times table, fit polynomial curves to points by adjusting weights, train a tiny model on laptop prices, train networks that predict a price and then spell it letter by letter, train a small network, step through backpropagation with real numbers, generate text, and finish with the full math of the opening letter network. Bold yellow, blue and red classroom look. Also: neural network explainer, how LLMs work, machine learning tutorial.">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#18181b);--ink:light-dark(#17181c,#f3f1ea);--soft:light-dark(#55575f,#b5b3ab);--sun:light-dark(#ffd02e,#463800);--tint:light-dark(#eef2ff,#20243a);--line:light-dark(#c9cbd3,#4a4b54);--pos:light-dark(#1f4fe0,#86a6ff);--neg:light-dark(#d92d25,#ff857a);--on:light-dark(#fff,#111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16.5px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(36px,5vw,76px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,60px);align-items:center}
+header,.sun{background:var(--sun)}.tint{background:var(--tint)}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 18px;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(27px,3.4vw,40px);line-height:1.12;margin:0 0 16px;font-weight:700;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px;line-height:1.3}
+p{margin:0 0 14px;max-width:66ch}p:last-child{margin-bottom:0}
+.note{font-size:14px;color:var(--soft)}header .note{color:var(--ink)}
+svg{display:block;width:100%;height:auto;font-family:inherit}svg text{fill:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a{flex:none;color:var(--bg);text-decoration:none;padding:12px 10px;font-size:14px;min-height:44px}nav a:hover{text-decoration:underline}
+button{font:500 15px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:6px;cursor:pointer}
+button.go,button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--pos);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+label{display:block;font-size:15px;margin-top:10px}label b{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{display:block;width:100%;height:32px;margin:0;accent-color:var(--pos)}
+.big{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.say{min-height:5.2em;margin-top:14px}
+.cell{fill:var(--bg);stroke:var(--ink);stroke-width:2;cursor:pointer;touch-action:none}.cell.on{fill:var(--ink)}
+.p{color:var(--pos)}.n{color:var(--neg)}
+canvas{display:block;width:100%;aspect-ratio:1;border:2px solid var(--ink);border-radius:6px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:5px 0;font-size:15px}
+.bar i{display:block;height:22px;background:var(--pos);border-radius:3px;min-width:2px}.bar button{min-height:40px;padding:4px 8px;text-align:left}
+#text{font-size:21px;line-height:1.5;min-height:4.6em;margin-bottom:14px}
+.words{display:flex;flex-wrap:wrap;gap:8px;font-size:clamp(18px,2.4vw,25px);margin:20px 0}.words span{padding:6px 10px;border-radius:5px}
+ol.flow{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px 32px}
+.flow li{border-top:3px solid var(--ink);padding-top:12px}.flow code{display:block;font:500 15px/1.5 ui-monospace,Menlo,monospace;margin:8px 0;color:var(--pos)}
+.flow p{font-size:15.5px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 36px;margin:24px 0 0}dt{font-weight:700}dd{margin:0}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.play{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:12px}th,td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font-weight:500;font-size:14px}td:last-child{font-weight:700}
+pre{overflow-x:auto;background:var(--tint);padding:18px;border-radius:6px;font:14px/1.6 ui-monospace,Menlo,monospace;margin:12px 0 0}code{overflow-wrap:anywhere}
+#mx{display:flex;align-items:center;gap:16px;width:max-content;font-size:18px;font-variant-numeric:tabular-nums;padding:8px 0}#mx>b{font-size:26px}#mx small{display:block;text-align:center;font-size:14px;margin-bottom:6px}#mx p{font-weight:700}.mat{border:solid var(--ink);border-width:0 3px;border-radius:8px;padding:4px 12px}.mat div{display:flex;gap:18px;justify-content:space-between}.mat span{min-width:2.6em;text-align:right}
+nav{scrollbar-width:none}
+input[type=text]{width:100%;min-height:46px;margin-top:6px;padding:8px 12px;font:500 16px ui-monospace,Menlo,monospace;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink)}
+#lo{font:500 18px/2 ui-monospace,Menlo,monospace;margin:16px 0 0;min-height:4em;overflow-wrap:anywhere}#lo button{min-height:38px;min-width:26px;padding:2px 5px;margin:0 2px 2px 0;font:700 18px ui-monospace,Menlo,monospace;background:var(--bg)}#lo button[aria-pressed=true]{background:var(--ink)}
+#lh div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--ink)}#lh b{font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.try{border:2px solid currentColor;border-radius:6px;padding:10px 14px;margin-top:16px;font-size:15.5px}
+.wm{margin-top:44px;padding-top:28px;border-top:1px solid var(--line);align-items:start}.sum{font:500 16px/1.9 ui-monospace,Menlo,monospace;margin:16px 0 10px}.sum span{white-space:nowrap}
+.open{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(24px,4vw,60px);row-gap:22px;grid-template-rows:auto auto 1fr}.open h1{grid-column:1/3;margin:0}.o2{grid-column:2;grid-row:2/4}.o3{font-size:18px}
+.turn{border:2px solid var(--ink);border-radius:6px;padding:12px 14px}
+@media(hover:hover){.cell:hover{stroke:var(--pos);stroke-width:5}}.used #hand{display:none}
+@media(prefers-reduced-motion:no-preference){#hand{animation:tap 1.4s ease-in-out infinite}}@keyframes tap{50%{transform:translate(7px,9px)}}
+@media(max-width:820px){.open{display:block}.open h1{margin-bottom:18px}.o2{margin:26px 0}}
+#gl h3{font-size:23px;margin:36px 0 0;padding-top:16px;border-top:2px solid var(--ink)}#gl dl{margin-top:16px}
+</style></head><body>
+
+<header><div class="in open">
+<h1>How AI works, from a times table to a language model</h1>
+<div class="o1"><p>This small neural network learned to recognize four letters, X, O, T and L, in the moment you opened the page.</p>
+<p class="turn"><b>Your turn: paint an X, O, T or L in the empty grid.</b> Click on the squares to fill them in. Make your letter big enough to fill the whole grid. Click a black square to erase it. The network guesses as you go.</p>
+<p style="margin:16px 0 0">Want to see one first? Choose a letter, then press Clear and paint your own.</p>
+<div class="row" id="presets" style="margin-top:8px"></div></div>
+<div class="o2"><svg id="hero" viewBox="0 -44 640 444" role="group" aria-label="A grid of squares to paint, feeding eight hidden neurons, which feed four letter outputs">
+<g pointer-events="none"><rect x="1" y="86" width="224" height="224" rx="10" fill="var(--bg)" fill-opacity=".45" stroke="var(--ink)" stroke-width="3"/><text x="113" y="46" font-size="21" font-weight="700" text-anchor="middle">Paint a letter here</text><path d="M113 56V78M104 69L113 79L122 69" fill="none" stroke="var(--ink)" stroke-width="3"/><text x="350" y="-18" font-size="20" text-anchor="middle">Network thinks</text><text x="530" y="-18" font-size="20" text-anchor="middle">Its guess</text></g>
+<g id="hl" pointer-events="none"></g><g id="hc"></g><g id="hn" pointer-events="none"></g><g id="hand" pointer-events="none"><path d="M197 196v29l7-6 5 12 6-3-5-11h10z" fill="var(--pos)" stroke="var(--bg)" stroke-width="2.5" stroke-linejoin="round"/></g></svg>
+<p class="note" id="hsay" aria-live="polite"></p></div>
+<p class="o3"><b>How does it do that?</b> The answer starts with something you already know: multiplying by three. Each lesson below builds on the last.</p>
+</div></header>
+
+<nav aria-label="Lessons"><a href="#functions">Functions</a><a href="#curves">Curve fitting</a><a href="#laptop">MacBook prices</a><a href="#learning">Learning</a><a href="#neuron">Neurons</a><a href="#network">Networks</a><a href="#backprop">Backpropagation</a><a href="#letters">Learning language</a><a href="#nextword">Next words</a><a href="#meaning">Meaning</a><a href="#attention">Attention</a><a href="#reading">Reading</a><a href="#llm">Inside an LLM</a><a href="#assistant">Assistants</a><a href="#wrapup">Wrapping it up</a><a href="#glossary">Glossary</a></nav>
+
+<section id="functions"><div class="in two">
+<div><h2>A function lets you predict what you haven't seen</h2>
+<p>Three times three is 9. Three times four is 12. You have probably never memorized three times 100, yet you know it's 300, because you know the <em>rule</em>.</p>
+<p>A rule that turns an input into an output is a <b>function</b>. This one is written <b>y = 3 × x</b>. Plot its answers and they fall on a straight line, so the line holds every answer, including ones nobody has worked out yet.</p>
+<p>If you know one coordinate, you can find the other. Go up from x to the line and across to read y, or start at y and come back.</p>
+<p>Prediction in AI is this same move: find the rule, then use it on something new.</p></div>
+<div><p class="big" id="feq" aria-live="polite"></p><svg id="fun" viewBox="0 0 600 360" role="img" aria-label="A straight line through the times table, with the chosen input and its predicted output marked"></svg>
+<label for="fx">Input x <b id="fxv"></b></label><input type="range" id="fx" min="1" max="100" step="1" value="10">
+<label for="fm">Multiply by <b id="fmv"></b></label><input type="range" id="fm" min="1" max="6" step="1" value="3">
+<p class="note" id="fback"></p><p class="try"><b>Try this:</b> set x to 100 without changing the rule. Can you say the answer before you look?</p></div>
+</div></section>
+
+<section id="curves" class="tint"><div class="in">
+<div class="two" style="align-items:start"><h2>When points don't sit on a line, bend it</h2>
+<div><p>With a times table you know the rule and work out the points. Real life is the other way around: you have scattered points and must <em>find</em> the rule. That is <b>curve fitting</b>.</p>
+<p>A straight line can't follow a bend, so add more ingredients: x², x³, x⁴. Each power adds another possible bend. A sum of these is called a <b>polynomial</b>.</p></div></div>
+<div class="two" style="margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">
+<div><svg id="cv" viewBox="0 0 600 440" style="cursor:crosshair" role="img" aria-label="Scattered points with an adjustable polynomial curve"></svg>
+<p class="note" style="margin-top:8px">Click the plot to add points of your own.</p>
+<h3 style="margin-top:14px">Points</h3><div class="row" id="cs" style="margin-top:0"></div></div>
+<div><h3>Highest power</h3><div class="row" id="cd" style="margin-top:0"></div>
+<div id="cw" style="margin-top:14px"></div>
+<div class="row"><button class="go" id="cgo">Find the best weights</button><button id="cz">Set all to zero</button></div>
+<p style="margin-top:14px">Typical miss <span class="big" id="cm"></span></p><p class="note" id="csay" aria-live="polite"></p><p class="try"><b>Try this:</b> press “Find the best weights” at x, then x², then x³. Watch when the typical miss suddenly drops.</p></div></div>
+<h2 style="margin-top:52px">Weights decide how much each ingredient counts</h2>
+<div class="two" style="align-items:start"><p>The powers only say which bends are <em>possible</em>. The number in front of each one, its <b>weight</b>, says how much of it to use. At zero, that ingredient is switched off. A larger weight makes its effect stronger, and a negative one flips it upside down.</p>
+<p>So tuning a fit means turning weights until the curve passes close to the points. Move one slider at a time above to feel what it does. When people say an AI model was “trained”, this is what they mean: its weights were tuned, only there are billions of them. With two inputs, the curve becomes a surface over an x, y, z plot, and the idea stays the same.</p></div>
+</div></section>
+
+<section id="laptop"><div class="in">
+<div class="two" style="align-items:start"><div><h2>Turn a word problem into a small network</h2>
+<p>You buy the same MacBook in four cities and pay a slightly different price each time. Could you predict the price in a fifth city, Denver, before you go?</p>
+<p>First decide what might explain the difference. Here we'll use two inputs: the local sales tax, and how expensive the city is on a scale of 0 to 10.</p></div>
+<div><h3>In words</h3><p>The price is a starting amount, plus something for tax, plus something for how expensive the city is.</p>
+<h3>As an equation</h3><p><b>price = w₁ × tax + w₂ × city cost + bias</b></p>
+<h3>As a network</h3><p>Each input gets a line, each line carries a weight, and a neuron adds it all up. The equation and the network are the same thing, drawn two ways.</p></div></div>
+<div class="two" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">
+<div><div class="row" id="mc" style="margin:0 0 12px"></div><svg id="mn" viewBox="0 0 600 300" role="img" aria-label="Tax and city cost feeding one neuron that predicts the price"></svg>
+<table><thead><tr><th>City</th><th>Paid</th><th>Predicted</th><th>Residual</th></tr></thead><tbody id="mt"></tbody></table></div>
+<div><h3>Turn the weights yourself</h3>
+<label for="m1">w₁, dollars per point of tax <b id="m1v"></b></label><input type="range" id="m1" min="-10" max="40" step="0.5">
+<label for="m2">w₂, dollars per point of city cost <b id="m2v"></b></label><input type="range" id="m2" min="-10" max="30" step="0.5">
+<label for="m3">Bias, the starting amount <b id="m3v"></b></label><input type="range" id="m3" min="700" max="1300" step="1">
+<div class="row"><button class="go" id="mgo">Let it train itself</button><button id="mone">One epoch</button><button id="mrs">Reset</button></div>
+<p style="margin-top:16px">Typical miss <span class="big" id="mr"></span><br>Loss <b id="ml"></b></p><p class="note" id="msay" aria-live="polite"></p>
+<p class="note">Prices, tax rates and city costs are sample figures. Four purchases are enough to show the method, but far too few to trust in real life.</p></div></div>
+
+<h2 style="margin-top:52px">You against the machine</h2>
+<div class="two" style="align-items:start"><div><p>First, tune the three sliders by hand and get the typical miss as low as you can. It's tricky, because fixing one city often spoils another.</p>
+<p>Then press “Let it train itself”. The computer starts from zero. It checks all the residuals, works out which way to turn each weight, and turns them all a little at once. One full pass through the examples is called an <b>epoch</b>. Then it does another, and another.</p>
+<p>You were guessing which slider to move. The computer calculates it every time, and that still works when there are billions of sliders and nobody could tune them by hand.</p>
+<p>More epochs can't make the miss exactly zero here. The computer finds the best weights <em>for this equation</em>, and a little of the price is something tax and city cost don't explain.</p></div>
+<div><div class="play"><p>Your best miss<br><span class="big" id="yb"></span><br><span class="note" id="ym"></span></p><p>The machine's miss<br><span class="big" id="mb"></span><br><span class="note" id="me"></span></p></div>
+<svg id="mch" viewBox="0 0 600 290" role="img" aria-label="The machine's typical miss falling over training epochs, with your best as a dashed line" style="margin-top:14px"></svg></div></div>
+
+<div class="two" style="margin-top:48px;align-items:start"><div><h3>A residual is what the model failed to explain</h3>
+<p>Residual = price paid − price predicted. If you paid $1,139 and the model said $1,120, the residual is +$19: it guessed too low. A negative residual means it guessed too high.</p></div>
+<div><h3>The loss rolls the residuals into one number</h3><p>Square each residual so that highs and lows can't cancel out, then take the average. Training means changing the weights to make this one number smaller. The “typical miss” is its square root, which puts it back into dollars.</p></div></div>
+
+<h2 style="margin-top:52px">A matrix does every city at once</h2>
+<p>Instead of working out four equations one by one, stack the inputs into a grid, a <b>matrix</b>, and multiply it by the weights. These numbers follow the sliders above.</p>
+<div style="overflow-x:auto"><div id="mx"></div></div>
+<p style="margin-top:16px">Large networks are mostly this, with far bigger grids. Graphics chips are built to do it quickly, which is why AI runs on them.</p>
+<div class="two" style="margin-top:36px;align-items:start"><div><h3>The tools: NumPy and PyTorch</h3>
+<p><b>NumPy</b> is a community-built Python library for fast matrix math. <b>PyTorch</b>, originally released by Meta (then Facebook), also works with matrices, and adds the part that makes learning easy: it keeps track of every calculation and works out the gradients for you.</p>
+<p>In this code, <code>loss.backward()</code> is backpropagation and <code>optimizer.step()</code> turns the weights. The button above does the same math in your browser. Subtracting the average from the inputs first just helps training run smoothly.</p>
+<p>The next lessons open up those two lines.</p></div>
+<div><button id="mcopy">Copy code</button><pre id="code">import torch
+
+# tax %, city cost: Cleveland, Los Angeles, Chicago, New York
+X = torch.tensor([[8.0, 2.0], [9.75, 8.0], [10.25, 5.0], [8.875, 10.0]])
+paid = torch.tensor([[1098.0], [1164.0], [1139.0], [1167.0]])
+mean = X.mean(dim=0)
+
+model = torch.nn.Linear(2, 1)   # two weights and a bias
+optimizer = torch.optim.SGD(model.parameters(), lr=0.05)
+
+for epoch in range(400):
+    predicted = model(X - mean)       # matrix multiply
+    residual = paid - predicted
+    loss = (residual ** 2).mean()
+    optimizer.zero_grad()
+    loss.backward()                   # backpropagation
+    optimizer.step()                  # nudge the weights
+
+denver = torch.tensor([[8.8, 6.0]])
+print(model(denver - mean).item())</pre></div></div>
+</div></section>
+
+<section id="learning" class="tint"><div class="in two">
+<div><h2>Learning is walking downhill</h2>
+<p>How does the computer know which way to turn a weight? Think of each weight as a knob. Imagine trying every setting of one knob and plotting the loss each time. You get a landscape, and the best setting is at the bottom of the deepest valley.</p>
+<p>The computer can't see the whole landscape. It can only feel the slope under its feet, which is called the <b>gradient</b>. So it takes a step downhill, feels again, and repeats. This is <b>gradient descent</b>.</p>
+<p>The <b>learning rate</b> sets the step size. Too small and it crawls; too large and it leaps over the valley. Try both, and try other starting points: some lead to a shallower valley.</p></div>
+<div><svg id="hill" viewBox="0 0 600 330" role="img" aria-label="A loss curve with two valleys and a ball"></svg>
+<label for="lr">Learning rate <b id="lrv"></b></label><input type="range" id="lr" min="0.02" max="0.9" step="0.02" value="0.16">
+<div class="row"><button class="go" id="hstep">Take a step</button><button id="hten">Take ten</button><button id="hnew">Start elsewhere</button></div>
+<p class="say" id="hillsay" aria-live="polite"></p><p class="try"><b>Try this:</b> push the learning rate to 0.80 and take ten steps. What goes wrong?</p></div>
+</div></section>
+
+<section id="neuron"><div class="in two">
+<div><h2>A neuron weighs up evidence</h2>
+<p>You have already used a neuron to price a laptop. It multiplies each input by a weight, adds everything up, and adds a bias.</p>
+<p>A positive weight means “this counts in favor”. A negative weight means “this counts against”. The bias is how inclined it is to say yes before seeing anything.</p>
+<p>Finally it bends the total with an <b>activation function</b>. This one squashes any number into the range 0 to 1. That bend matters: without it, stacking neurons would only ever give you another straight line.</p></div>
+<div><h3>Should I take an umbrella?</h3><svg id="neu" viewBox="0 0 600 250" role="img" aria-label="Two inputs feeding one neuron"></svg>
+<div class="play" style="align-items:start"><div>
+<label for="n1">Dark clouds <b id="n1v"></b></label><input type="range" id="n1" min="0" max="1" step="0.1" value="0.8">
+<label for="n2">Short walk <b id="n2v"></b></label><input type="range" id="n2" min="0" max="1" step="0.1" value="0.3"></div><div>
+<label for="w1">Weight on clouds <b id="w1v"></b></label><input type="range" id="w1" min="-6" max="6" step="0.5" value="5">
+<label for="w2">Weight on short walk <b id="w2v"></b></label><input type="range" id="w2" min="-6" max="6" step="0.5" value="-3">
+<label for="nb">Bias <b id="nbv"></b></label><input type="range" id="nb" min="-6" max="6" step="0.5" value="-1"></div></div><p class="try"><b>Try this:</b> make a neuron that says “Take it” only when it’s cloudy <em>and</em> the walk is long.</p></div>
+</div></section>
+
+<section id="network" class="sun"><div class="in two">
+<div><h2>Layers turn straight cuts into shapes</h2>
+<p>One neuron can only split the world with a straight cut. Put several side by side in a <b>hidden layer</b>, let another neuron combine their answers, and the cuts join into curves and islands.</p>
+<p>Here the network must color the map so that blue dots sit on blue and red dots on red. Nobody tells it the shape. Train it on the ring with one hidden neuron, then with six.</p>
+<p>“Deep” learning means many such layers. Early ones tend to pick out simple patterns, and later ones combine them into more complex ones.</p></div>
+<div class="play"><canvas id="pg" width="60" height="60" role="img" aria-label="Map of the network's predictions with training dots"></canvas>
+<div><h3>Pattern</h3><div class="row" id="pd" style="margin-top:0"></div>
+<h3 style="margin-top:18px">Hidden neurons</h3><div class="row" id="ph" style="margin-top:0"></div>
+<div class="row"><button id="pgo" class="go">Train</button><button id="prs">Start over</button></div>
+<p style="margin-top:14px">Dots colored correctly<br><span class="big" id="pacc"></span></p><p class="note" id="pn"></p></div></div>
+</div></section>
+
+<section id="backprop"><div class="in">
+<div class="two"><div><h2>Backpropagation shares out the blame</h2></div>
+<p>Imagine a relay team loses a race. To improve, you need to know how much time each runner lost. Backpropagation does that for weights. It starts at the mistake and works backward, multiplying the effects along the way, until every weight knows its share. Each weight then changes a little to shrink the mistake. In calculus this is called the chain rule.</p></div>
+<div style="overflow-x:auto"><svg id="bp" viewBox="0 0 1000 270" role="img" aria-label="Input to hidden neuron to output to loss, with values and gradients" style="margin-top:24px;min-width:640px"></svg></div>
+<div class="two" style="align-items:start;margin-top:8px"><div><p class="say" id="bsay" aria-live="polite"></p>
+<div class="row"><button id="bprev">Back</button><button class="go" id="bnext">Next</button><button id="brun">Run ten full rounds</button><button id="brs">Reset</button></div></div>
+<div><h3>Loss after each round</h3><div id="bh"></div></div></div>
+</div></section>
+
+<section id="letters" class="sun"><div class="in">
+<h2>The same problem, learned as language</h2>
+<ol class="flow" style="margin-top:20px">
+<li><h3>A line</h3><p>Learned a times table. Predicts the next multiple.</p></li>
+<li><h3>A curve</h3><p>Learned the shape of scattered points. Predicts a point in between.</p></li>
+<li><h3>A price model</h3><p>Learned how tax and city cost affect a price. Predicts dollars.</p></li>
+<li><h3>A letter model</h3><p>Learns how the sentence itself is written. Predicts the next letter.</p></li></ol>
+<div class="two" style="margin-top:44px;align-items:start"><div>
+<p>The price model was told what the inputs meant. This network isn't told anything about tax, cities or money. It sees the last 16 characters and has one job: guess the next one.</p>
+<p>It practices on eight sentences, such as “macbook price in cleveland = $1098.” To finish one, it has to spell out the price a digit at a time. No prices are being added up. The answer comes from patterns in the letters.</p>
+<p>It's still math underneath, with the same weights, loss and backpropagation. Only the thing being predicted has changed.</p></div>
+<div><h3>Why it needs hidden layers</h3>
+<p>No single letter tells you the price. The <b>first hidden layer</b> takes in all 16 characters, and each neuron responds to some mixture of them. The <b>second hidden layer</b> combines those mixtures into something closer to “this is Cleveland, and we're two digits into the price”. The <b>output layer</b> turns that into a score for every character.</p>
+<p>Nobody assigns these roles. They come out of training, and they're rarely as tidy as that description.</p></div></div>
+<div class="two" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">
+<div><svg id="ln" viewBox="0 0 600 400" role="img" aria-label="Recent letters feeding two hidden layers, which score the next letter"></svg>
+<p class="note" id="lcap" style="color:var(--ink)"></p></div>
+<div><label for="lp" style="margin-top:0">Start a sentence</label><input id="lp" type="text" maxlength="60" autocomplete="off" spellcheck="false" value="macbook price in cleveland =">
+<div class="row" id="lc"></div>
+<p id="lo" aria-live="polite"></p>
+<div class="row"><button class="go" id="lgo">Train on eight sentences</button><button id="lrs">Forget everything</button></div>
+<p class="note" id="lsay" style="color:var(--ink);margin-top:12px"></p><p class="try"><b>Try this:</b> train it, then change the sentence above to something it has never seen.</p>
+<h3 style="margin-top:18px">How its Cleveland answer improves</h3><div id="lh"></div></div></div>
+<div class="two" style="margin-top:36px;align-items:start"><div><h3>Now ask both models about Denver</h3><p>Neither has seen it. The price model has a rule about tax and city cost, so it can make a reasoned estimate. The letter model has only seen four cities, so it writes something roughly price-shaped, often garbled, stitched together from the ones it knows.</p></div>
+<div><div class="bar" style="grid-template-columns:8em minmax(0,1fr)"><span>Price model</span><b id="dp"></b><span>Letter model</span><b id="dl"></b></div>
+<p style="margin-top:10px">Large language models narrow this gap with enormous amounts of varied text, so that learning general patterns pays off better than memorizing.</p></div></div>
+</div></section>
+
+<section id="nextword" class="tint"><div class="in two">
+<div><h2>A language model guesses the next word</h2>
+<p>Letters are a slow way to write, so let’s move up to whole words. The game is the same: show a model some words, ask what comes next, and measure how wrong it was. No one has to label anything, because the text itself holds the answer.</p>
+<p>This miniature one is simpler than the letter network. It just counted which word follows which in fourteen short sentences. Choose a word, or let it write.</p>
+<p><b>Temperature</b> sets how adventurous the choice is. Low sticks to the favorite; high gives unlikely words more of a chance.</p>
+<p>It soon rambles, because it only remembers <em>one word back</em>. A large language model does the same job with a far better memory. The next two ideas supply it.</p></div>
+<div><p id="text" aria-live="polite"></p><div id="nx"></div>
+<label for="tmp">Temperature <b id="tmpv"></b></label><input type="range" id="tmp" min="0.2" max="2" step="0.1" value="1">
+<div class="row"><button class="go" id="tgo">Write ten words</button><button id="trs">Clear</button></div><p class="try"><b>Try this:</b> write ten words at temperature 0.2, clear, then again at 2.</p></div>
+</div></section>
+
+<section id="meaning"><div class="in two">
+<div><h2>Words become places on a map</h2>
+<p>Networks only handle numbers, so text is first cut into <b>tokens</b>: whole words, pieces of words, or punctuation. Each token then gets a list of numbers called an <b>embedding</b>.</p>
+<p>Think of the list as a position on a map. The positions are learned, like every other knob, and words used in similar ways drift close together.</p>
+<p>Select a word to see its nearest neighbors. This map has two directions; real models use hundreds or thousands, which leaves room for many shades of meaning at once.</p></div>
+<div><svg id="emb" viewBox="0 0 600 420" role="group" aria-label="Map of words where similar words are close"></svg><p class="note" id="esay" aria-live="polite"></p><p class="note">Positions placed by hand to illustrate the idea.</p></div>
+</div></section>
+
+<section id="attention" class="sun"><div class="in">
+<div class="two"><h2>Attention lets each word look back at the others</h2>
+<p>“Bat” has one starting position on the map, but two meanings. With <b>attention</b>, each token scores the tokens before it for relevance, then blends in information from the ones that matter. Its position shifts to fit the sentence.</p></div>
+<div class="words" id="aw"></div><p id="asay" aria-live="polite"></p>
+<div class="row" id="ab"></div>
+<p class="note" style="margin-top:16px;color:var(--ink)">Scores are illustrative. Real models run many attention “heads” at once, and what each one tracks is often hard to put into words.</p>
+</div></section>
+
+<section id="reading" class="tint"><div class="in">
+<div class="two" style="align-items:start"><div><h2>Now let it read an encyclopedia</h2>
+<p>The letter model practiced on eight sentences. A large language model practices on encyclopedias, books, websites and computer code. The exercise is the same: cover the next word, guess it, check, and nudge the weights.</p>
+<p>Guessing well takes more than spelling. To fill in “The capital of France is …”, it helps to have picked up a fact. To finish a sum, it helps to have picked up arithmetic. Nobody writes those lessons out. Knowledge is absorbed because it makes the guesses better.</p>
+<p>The encyclopedia isn't stored inside like a file. What remains is the weights, shaped by everything it read. Text it saw many times can still be memorized nearly word for word.</p></div>
+<div><h3>Reading one sentence, a word at a time</h3><p id="rt" style="font-size:22px;line-height:1.5;min-height:4.5em"></p><div id="rb"></div>
+<p class="say" id="rs" aria-live="polite"></p><div class="row"><button class="go" id="rn">Reveal the word</button><button id="rr">Start again</button></div>
+<p class="note" style="margin-top:12px">Guesses are illustrative.</p></div></div>
+<h2 style="margin-top:52px">How reading turns into answering</h2>
+<ol class="flow" style="margin-top:20px"><li><h3>In training, it reads</h3><code>Paris is the capital of France.</code><p>It meets the fact in many places, worded in many ways. Each time, the weights shift slightly.</p></li>
+<li><h3>Later, you ask</h3><code>What's the capital of France?</code><p>Your question becomes the text so far. The weights no longer change.</p></li>
+<li><h3>It predicts what comes next</h3><code>The capital of France is Paris.</code><p>A correct answer is the likeliest way to continue, so that is what it writes, one token at a time.</p></li></ol>
+<h2 style="margin-top:52px">“Large” is the main difference</h2>
+<div class="flow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px 32px"><p><span class="big">3</span><br>knobs in the MacBook price model</p><p><span class="big" id="lk"></span><br>knobs in the letter model that spells those prices</p><p><span class="big">175 billion</span><br>knobs in GPT-3, published by OpenAI in 2020</p></div>
+<p style="margin-top:20px">GPT-3 trained on about 300 billion tokens. English Wikipedia made up only about 3% of that mix. <a href="https://arxiv.org/abs/2005.14165" style="color:var(--pos)">Figures from the GPT-3 paper</a></p>
+</div></section>
+
+<section id="llm"><div class="in"><h2>What happens when you press send</h2>
+<p>A large language model puts all of these pieces together in a design called a <b>transformer</b>. Here is one trip through it.</p>
+<ol class="flow">
+<li><h3>Cut the text into tokens</h3><code>The | cat | sat | on | the</code><p>Each token is looked up by its ID number.</p></li>
+<li><h3>Turn tokens into embeddings</h3><code>cat → [0.21, −1.40, 0.66, …]</code><p>Information about word order is included too, since “dog bites man” isn't “man bites dog”.</p></li>
+<li><h3>Pass through many layers</h3><code>attention → network → repeat</code><p>Attention moves information between tokens. An ordinary neural network then processes each one. Big models repeat this dozens of times.</p></li>
+<li><h3>Score every possible next token</h3><code>mat 41%  sofa 17%  floor 12% …</code><p>The last position is turned into a probability for each token in the vocabulary. These figures are examples.</p></li>
+<li><h3>Pick one</h3><code>→ mat</code><p>Temperature comes in here, which is why the same question can get different answers.</p></li>
+<li><h3>Add it and go again</h3><code>The cat sat on the mat → ?</code><p>The answer you read is this loop, run once per token. The knobs don't change while it runs; they only change in training.</p></li>
+</ol></div></section>
+
+<section id="assistant" class="tint"><div class="in"><h2>From text predictor to assistant</h2>
+<ol class="flow">
+<li><h3>Pretraining</h3><p>This is the reading stage from above: predicting the next token across a vast amount of text. The result can continue any text, but isn’t yet good at conversation.</p></li>
+<li><h3>Learning from examples</h3><p>It is trained further on good conversations, so that it answers a question instead of just continuing the text.</p></li>
+<li><h3>Learning from feedback</h3><p>Answers are rated by people, by other models or by automatic checks, and training makes the better kind more likely.</p></li>
+</ol>
+<h2 style="margin-top:56px">Why it can be fluent and wrong</h2>
+<div class="two" style="align-items:start"><p>Go back to the letter reader and paint a random scribble. It will still name a letter, sometimes confidently, because naming a letter is all it can do. A language model likewise produces a plausible next token whether or not it has good grounds for it. Confident mistakes are called <b>hallucinations</b>.</p>
+<p>A basic model also isn't looking anything up. What it knows is spread across its knobs, fixed when training ended, unless it's given documents or tools such as search. And although we know every calculation it does, explaining <em>why</em> it gave a particular answer is still an open research problem.</p></div>
+</div></section>
+
+<section id="wrapup"><div class="in">
+<div class="two" style="align-items:start"><div><h2>Wrapping&nbsp;it&nbsp;up: back to the starting line</h2>
+<p>This page opened with a small network that recognized painted letters, and a question: how does it do that? You now have every piece of the answer.</p>
+<p>It's the MacBook equation, <b>weights × inputs + bias</b>, done in two rounds with a bend after each one. Change the letter and every number below changes with it.</p>
+<div class="row" id="wl"></div></div>
+<div><h3>The whole network in three lines</h3><pre>h = tanh(W₁ · x + b₁)
+z = W₂ · h + b₂
+p = softmax(z)</pre>
+<p class="note" style="margin-top:12px">x is the squares, h the hidden neurons, z the letter scores and p the percentages. W₁ and W₂ are grids of weights, and b₁ and b₂ are lists of biases.</p></div></div>
+
+<div class="two wm"><div><h3>The picture becomes 25 numbers</h3><p>A black square is 1 and a white square is 0. Read row by row, they make the list called x. Click a square to change it.</p></div>
+<svg id="wg" viewBox="0 0 230 230" style="max-width:230px" role="group" aria-label="The painted grid shown as ones and zeros"></svg></div>
+
+<div class="two wm"><div><h3>Each hidden neuron adds up its weights</h3><p>It multiplies every square by a weight. White squares are 0, so they drop out, leaving only the weights of the black squares plus a bias.</p><p>Then <b>tanh</b> squeezes the total to between −1 and 1. Choose a neuron to see its sum.</p></div>
+<div><div class="row" id="wn" style="margin-top:0"></div><p class="sum" id="ws1"></p><p class="big" id="wh"></p></div></div>
+
+<div class="two wm"><div><h3>Each letter adds up the hidden neurons</h3><p>Same equation, second round. This time the inputs are the eight hidden values, and the total is that letter's score, z. Choose a letter to see its sum.</p></div>
+<div><div class="row" id="wk" style="margin-top:0"></div><p class="sum" id="ws2"></p><p class="big" id="wz"></p></div></div>
+
+<div class="two wm"><div><h3>Softmax turns scores into percentages</h3><p>Scores can be negative, and they don't add up to anything tidy. So each one becomes e<sup>z</sup>, where e is about 2.718. That makes every score positive and stretches the gaps between them. Divide each by the total, and the four shares add up to 100%.</p></div>
+<table><thead><tr><th>Letter</th><th>Score z</th><th>e<sup>z</sup></th><th>Share</th></tr></thead><tbody id="wt"></tbody></table></div>
+
+<div class="two wm"><div><h3>Training set all 244 knobs</h3><p>When you opened the page, the network practiced on 7,000 examples of the four letters, with up to four random squares flipped in each one. After every example, backpropagation nudged all the knobs a little to lower the loss.</p>
+<p>Here the loss is <b>−log(share of the correct letter)</b>. It is close to 0 when the network is confident and right, and large when it is confident and wrong.</p><p id="wls"></p></div>
+<table><thead><tr><th>Part</th><th>Weights</th><th>Biases</th><th>Knobs</th></tr></thead><tbody><tr><td>Squares to hidden</td><td>8 × 25 = 200</td><td>8</td><td>208</td></tr><tr><td>Hidden to letters</td><td>4 × 8 = 32</td><td>4</td><td>36</td></tr><tr><td>Whole network</td><td>232</td><td>12</td><td>244</td></tr></tbody></table></div>
+<p class="note" style="margin-top:28px">Numbers are rounded for display, so a sum may look off by a few hundredths.</p>
+<h3 style="margin-top:36px;font-size:24px">So, how does it do that?</h3><p>It multiplies, adds and bends, using weights it tuned by shrinking its own mistakes. A large language model does the same thing, with billions more knobs.</p>
+</div></section>
+
+<footer id="glossary" class="sun"><div class="in"><h2>The words worth keeping</h2><div id="gl"></div></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),f=(v,d=2)=>v.toFixed(d).replace(/^-(?=[0.]*$)/,'').replace('-','−');
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const sig=v=>1/(1+Math.exp(-v)),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const softmax=z=>{const m=Math.max(...z),e=z.map(v=>Math.exp(v-m)),s=e.reduce((a,b)=>a+b);return e.map(v=>v/s)};
+
+// ---- Letter reader: 25 inputs, 8 hidden (tanh), 4 outputs (softmax), trained on load
+const L={X:'1000101010001000101010001',O:'0111010001100011000101110',T:'1111100100001000010000100',L:'1000010000100001000011111'},names=Object.keys(L),pats=names.map(k=>[...L[k]].map(Number));
+const R=rng(7),H=8,W1=Array.from({length:H},()=>Array.from({length:25},()=>(R()-.5)*.6)),B1=Array(H).fill(0),W2=names.map(()=>Array.from({length:H},()=>(R()-.5)*.8)),B2=names.map(()=>0);
+const run=x=>{const h=W1.map((w,j)=>Math.tanh(w.reduce((s,v,i)=>s+v*x[i],B1[j])));return{h,p:softmax(W2.map((w,k)=>w.reduce((s,v,j)=>s+v*h[j],B2[k])))}};
+for(let n=0;n<7000;n++){const k=n%4,x=[...pats[k]];for(let q=R()*5|0;q--;){const i=R()*25|0;x[i]=1-x[i]}
+ const{h,p}=run(x),dz=p.map((v,o)=>v-(o===k)),dh=h.map((v,j)=>(1-v*v)*dz.reduce((s,d,o)=>s+d*W2[o][j],0)),r=.05;
+ dz.forEach((d,o)=>{h.forEach((v,j)=>W2[o][j]-=r*d*v);B2[o]-=r*d});dh.forEach((d,j)=>{x.forEach((v,i)=>W1[j][i]-=r*d*v);B1[j]-=r*d})}
+let ink=Array(25).fill(0),fresh=true; // fresh: nothing painted yet, so the closing math section shows an X
+const cx=i=>10+(i%5)*42,cy=i=>95+(i/5|0)*42,hy=j=>32+j*48,oy=k=>70+k*86;
+$('hc').innerHTML=ink.map((_,i)=>`<rect class="cell" data-i="${i}" x="${cx(i)}" y="${cy(i)}" width="38" height="38" rx="4" tabindex="0" role="button" aria-label="Row ${(i/5|0)+1}, column ${i%5+1}"/>`).join('');
+const cells=[...$('hc').children];
+let wsel=0,wlet=null;const shown=()=>fresh?pats[0]:ink;
+const wrap=()=>{const ink=shown(),{h,p}=run(ink),best=p.indexOf(Math.max(...p)),k=wlet??best,on=ink.flatMap((v,i)=>v?[i]:[]),z=W2.map((w,q)=>w.reduce((s,v,j)=>s+v*h[j],B2[q])),t=on.reduce((s,i)=>s+W1[wsel][i],B1[wsel]),col=v=>`<span class="${v<0?'n':'p'}">${f(v)}</span>`,ez=z.map(Math.exp),tot=ez.reduce((a,b)=>a+b),big=v=>v<.001?'under 0.001':v<100?v.toFixed(3):Math.round(v).toLocaleString('en-US');
+ $('wg').innerHTML=ink.map((v,i)=>{const x=10+(i%5)*42,y=10+(i/5|0)*42;return`<g data-i="${i}" style="cursor:pointer"><rect x="${x}" y="${y}" width="38" height="38" rx="4" fill="var(--${v?'ink':'bg'})" stroke="var(--ink)" stroke-width="2"/><text x="${x+19}" y="${y+26}" font-size="20" font-weight="700" text-anchor="middle" style="fill:var(--${v?'bg':'ink'})">${v}</text></g>`}).join('');
+ const btn=(a,c)=>a.map((n,i)=>`<button data-k="${i}" aria-pressed="${i===c}">${n}</button>`).join('');
+ $('wn').innerHTML=btn(h.map((_,i)=>i+1),wsel);$('wk').innerHTML=btn(names,k);
+ $('ws1').innerHTML=(on.length?on.map(i=>col(W1[wsel][i])).join(' + ')+' + ':'')+`<span>bias ${f(B1[wsel])}</span> = <b>${f(t)}</b>`;$('wh').textContent=`tanh(${f(t)}) = ${f(h[wsel])}`;
+ $('ws2').innerHTML=h.map((v,j)=>`<span>(<span class="${W2[k][j]<0?'n':'p'}">${f(W2[k][j])}</span> × ${f(v)})</span>`).join(' + ')+` + <span>bias ${f(B2[k])}</span>`;$('wz').textContent=`Score for ${names[k]} = ${f(z[k])}`;
+ $('wt').innerHTML=names.map((n,i)=>`<tr><td>${n}</td><td>${f(z[i])}</td><td>${big(ez[i])}</td><td>${(p[i]*100).toFixed(1)}%</td></tr>`).join('')+`<tr><td>Total</td><td></td><td>${big(tot)}</td><td>100%</td></tr>`;
+ $('wls').textContent=`For the squares painted now, if the correct letter is ${names[k]}, the loss is −log(${p[k]<.001?'under 0.001':p[k].toFixed(3)}) = ${f(-Math.log(p[k]))}.`};
+const hero=()=>{wrap();const{h,p}=run(ink),any=ink.some(Boolean),best=p.indexOf(Math.max(...p));
+ cells.forEach((c,i)=>{c.classList.toggle('on',!!ink[i]);c.setAttribute('aria-pressed',!!ink[i])});
+ const ln=(x1,y1,x2,y2,v)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--${v>0?'pos':'neg'})" stroke-width="${Math.min(5,Math.abs(v)*2.2).toFixed(2)}" opacity=".6"/>`;
+ $('hl').innerHTML=ink.map((on,i)=>on?W1.map((w,j)=>ln(cx(i)+19,cy(i)+19,350,hy(j),w[i])).join(''):'').join('')+(any?W2.map((w,k)=>w.map((v,j)=>ln(350,hy(j),500,oy(k),v*h[j])).join('')).join(''):`<path d="${W1.map((_,j)=>[0,1,2,3,4].map(q=>`M216 ${cy(q*5)+19}L350 ${hy(j)}`).join('')+names.map((_,k)=>`M350 ${hy(j)}L500 ${oy(k)}`).join('')).join('')}" stroke="var(--ink)" opacity=".18" fill="none"/>`);
+ $('hn').innerHTML=h.map((v,j)=>`<circle cx="350" cy="${hy(j)}" r="18" fill="var(--bg)"/><circle cx="350" cy="${hy(j)}" r="18" fill="var(--${v>0?'pos':'neg'})" fill-opacity="${any?Math.abs(v):0}" stroke="var(--ink)" stroke-width="2"/>`).join('')+p.map((v,k)=>`<circle cx="500" cy="${oy(k)}" r="29" fill="var(--${any&&k===best?'ink':'bg'})" stroke="var(--ink)" stroke-width="2"/><text x="500" y="${oy(k)+10}" text-anchor="middle" font-size="28" font-weight="700" style="fill:var(--${any&&k===best?'bg':'ink'})">${names[k]}</text><text x="540" y="${oy(k)+9}" font-size="25" font-weight="500">${any?Math.round(v*100)+'%':'–'}</text>`).join('');
+ $('hsay').textContent=any?`Its best guess is ${names[best]}. Blue links push a neuron up, red links push it down, and thicker links push harder.`:'The grid is empty, so there is nothing to guess yet. Paint a letter and watch the network light up.'};
+let brush=null;const cellAt=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t?.dataset?.i};
+$('hc').addEventListener('pointerdown',e=>{const i=e.target.dataset.i;if(i==null)return;e.target.releasePointerCapture?.(e.pointerId);last=e;fresh=false;brush=1-ink[i];ink[i]=brush;$('hero').classList.add('used');hero()});
+let last=null;addEventListener('pointermove',e=>{if(brush===null)return;const a=last??e,n=Math.ceil(Math.hypot(e.clientX-a.clientX,e.clientY-a.clientY)/6)||1;let hit=false;for(let q=1;q<=n;q++){const i=cellAt({clientX:a.clientX+(e.clientX-a.clientX)*q/n,clientY:a.clientY+(e.clientY-a.clientY)*q/n});if(i!=null&&ink[i]!==brush){ink[i]=brush;hit=true}}last=e;if(hit)hero()});
+for(const x of['pointerup','pointercancel'])addEventListener(x,()=>brush=null);
+$('hc').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();const i=e.target.dataset.i;fresh=false;ink[i]=1-ink[i];$('hero').classList.add('used');hero()}});
+$('presets').innerHTML=names.map(n=>`<button data-l="${n}">${n}</button>`).join('')+'<button data-l="?">Scribble</button><button data-l="">Clear</button>';
+$('presets').onclick=e=>{const l=e.target.dataset.l;if(l==null)return;fresh=false;ink=l==='?'?ink.map(()=>+(Math.random()<.42)):l?[...pats[names.indexOf(l)]]:Array(25).fill(0);hero()};
+$('wl').innerHTML=$('presets').innerHTML;$('wl').onclick=e=>{wlet=null;$('presets').onclick(e)};
+$('wn').onclick=e=>{const k=e.target.dataset.k;if(k!=null){wsel=+k;wrap();$('wn').children[k].focus({preventScroll:true})}};
+$('wk').onclick=e=>{const k=e.target.dataset.k;if(k!=null){wlet=+k;wrap();$('wk').children[k].focus({preventScroll:true})}};
+$('wg').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i!=null){ink=[...shown()];fresh=false;ink[i]=1-ink[i];wlet=null;hero()}};
+hero();
+
+// ---- Functions
+const fun=()=>{const x=+$('fx').value,k=+$('fm').value,mxx=Math.max(12,x*1.15),my=mxx*6,px=v=>70+v/mxx*510,py=v=>315-v/my*295,y=k*x,xs=[1,2,3,4].filter(v=>v!==x);
+ $('feq').textContent=`${k} × ${x} = ${y}`;$('fxv').textContent=x;$('fmv').textContent=k;$('fback').textContent=`Backwards works too: if you know y is ${y}, then x is ${y} ÷ ${k} = ${x}.`;
+ $('fun').innerHTML=`<path d="M70 20V315H590" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="70" y1="315" x2="${px(mxx)}" y2="${py(k*mxx)}" stroke="var(--pos)" stroke-width="5"/>`+xs.map(v=>`<circle cx="${px(v)}" cy="${py(v*k)}" r="6" fill="var(--ink)"/>`).join('')+`<path d="M${px(x)} 315V${py(y)}H70" fill="none" stroke="var(--neg)" stroke-width="3" stroke-dasharray="8 6"/><circle cx="${px(x)}" cy="${py(y)}" r="11" fill="var(--neg)"/><text x="${px(x)}" y="343" font-size="21" font-weight="700" text-anchor="middle">${x}</text><text x="60" y="${Math.min(315,py(y)+7)}" font-size="21" font-weight="700" text-anchor="end">${y}</text><text x="588" y="343" font-size="18" text-anchor="end">${x/mxx>.82?'':'x'}</text><text x="82" y="32" font-size="18">y</text>`};
+$('fx').oninput=$('fm').oninput=fun;fun();
+
+// ---- Polynomial curve fitting
+const CR=rng(5),shapes={Arch:x=>4-1.9*x*x+.5*x,Wave:x=>x**3+.4*x*x-2.6*x,Double:x=>x**4-4*x*x+1.5,Random:()=>CR()*9-4.5},tn=['Constant','x','x²','x³','x⁴'];
+let cp,cd=1,cw=[0,0,0,0,0];
+const poly=x=>cw.reduce((s,w,i)=>i<=cd?s+w*x**i:s,0),cX=v=>300+v*130,cY=v=>220-v*35;
+const scatter=k=>{cp=Array.from({length:17},(_,i)=>{const x=-2+i/4;return[x,shapes[k](x)+(k==='Random'?0:(CR()-.5)*1.3)]})};
+const solve=()=>{const n=cd+1,M=Array.from({length:n},(_,i)=>[...Array.from({length:n},(_,j)=>cp.reduce((s,[x])=>s+x**(i+j),i===j?1e-9:0)),cp.reduce((s,[x,y])=>s+y*x**i,0)]);
+ for(let i=0;i<n;i++){let q=i;for(let j=i;j<n;j++)if(Math.abs(M[j][i])>Math.abs(M[q][i]))q=j;[M[i],M[q]]=[M[q],M[i]];for(let j=0;j<n;j++)if(j!==i){const z=M[j][i]/M[i][i];for(let k=i;k<=n;k++)M[j][k]-=z*M[i][k]}}
+ cw=cw.map((_,i)=>i<n?M[i][n]/M[i][i]:0)};
+const cdraw=()=>{let d='';for(let x=-2.25;x<=2.251;x+=.05)d+=(d?'L':'M')+cX(x).toFixed(1)+' '+cY(poly(x)).toFixed(1);
+ $('cv').innerHTML=`<defs><clipPath id="cc"><rect width="600" height="440" rx="8"/></clipPath></defs><rect width="600" height="440" rx="8" fill="var(--bg)"/><path d="M0 220H600M300 0V440" stroke="var(--line)" stroke-width="2"/><g clip-path="url(#cc)">`+cp.map(([x,y])=>`<line x1="${cX(x)}" x2="${cX(x)}" y1="${cY(y)}" y2="${cY(poly(x))}" stroke="var(--neg)" stroke-width="2" opacity=".6"/>`).join('')+`<path d="${d}" fill="none" stroke="var(--pos)" stroke-width="5"/>`+cp.map(([x,y])=>`<circle cx="${cX(x)}" cy="${cY(y)}" r="7" fill="var(--ink)"/>`).join('')+'</g>';
+ for(let i=0;i<=4;i++){$('cw'+i).value=cw[i];$('cw'+i+'v').textContent=f(cw[i]);$('cb'+i).hidden=i>cd}
+ $('cm').textContent=f(Math.sqrt(cp.reduce((s,[x,y])=>s+(poly(x)-y)**2,0)/cp.length))};
+$('cw').innerHTML=tn.map((t,i)=>`<div id="cb${i}"><label for="cw${i}">Weight on ${i?t:'the constant (height)'} <b id="cw${i}v"></b></label><input type="range" id="cw${i}" min="-6" max="6" step="0.05"></div>`).join('');
+tn.forEach((_,i)=>$('cw'+i).oninput=e=>{cw[i]=+e.target.value;$('csay').textContent='';cdraw()});
+const best=()=>{solve();cdraw();$('csay').textContent=cd<4?'That is the best this set of powers can do. Try a higher one and fit again.':'More powers always get at least as close, but a curve that chases every stray point can predict new ones badly. That is called overfitting.'};
+$('cgo').onclick=best;$('cz').onclick=()=>{cw=[0,0,0,0,0];$('csay').textContent='';cdraw()};
+$('cv').onclick=e=>{const b=$('cv').getBoundingClientRect();cp.push([((e.clientX-b.left)/b.width*600-300)/130,(220-(e.clientY-b.top)/b.height*440)/35]);cdraw()};
+
+// ---- MacBook prices: one linear neuron, gradient descent on centred inputs
+const C=[['Cleveland',8,2,1098],['Los Angeles',9.75,8,1164],['Chicago',10.25,5,1139],['New York',8.875,10,1167],['Denver',8.8,6,null]],K=C.slice(0,4),c1=K.reduce((s,c)=>s+c[1],0)/4,c2=K.reduce((s,c)=>s+c[2],0)/4;
+let mw,msel='Cleveland',mtick=0,mraf=0,mh=[],ybest=null,moves=0,touched=false;
+const mp=c=>mw[0]*c[1]+mw[1]*c[2]+mw[2],usd=v=>(v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US'),mloss=()=>K.reduce((s,c)=>s+(c[3]-mp(c))**2,0)/4;
+const mdraw=()=>{const c=C.find(q=>q[0]===msel),P=mp(c);
+ const ln=(y,w,t)=>`<line x1="110" y1="${y}" x2="360" y2="150" stroke="var(--${w<0?'neg':'pos'})" stroke-width="${Math.min(16,2+Math.abs(w)*.5)}"/><text x="225" y="${y<150?76:242}" font-size="20" font-weight="700">${t} = ${f(w,1)}</text>`;
+ $('mn').innerHTML=ln(70,mw[0],'w₁')+ln(230,mw[1],'w₂')+`<line x1="360" y1="150" x2="500" y2="150" stroke="var(--ink)" stroke-width="3"/>`+[[70,c[1]+'%','Tax',18],[230,c[2],'City cost',292]].map(([y,v,t,ty])=>`<circle cx="80" cy="${y}" r="42" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="80" y="${y+7}" font-size="20" font-weight="700" text-anchor="middle">${v}</text><text x="80" y="${ty}" font-size="18" text-anchor="middle">${t}</text>`).join('')+`<circle cx="360" cy="150" r="46" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="360" y="144" font-size="17" text-anchor="middle">Add</text><text x="360" y="166" font-size="17" text-anchor="middle">+ bias</text><text x="520" y="124" font-size="18" text-anchor="middle">Predicted</text><rect x="452" y="134" width="138" height="48" rx="6" fill="var(--ink)"/><text x="521" y="167" font-size="25" font-weight="700" text-anchor="middle" style="fill:var(--bg)">${usd(P)}</text><text x="521" y="210" font-size="18" text-anchor="middle">${c[3]?'Paid '+usd(c[3]):'Not bought yet'}</text>`;
+ $('mt').innerHTML=C.map(q=>{const e=q[3]===null?null:q[3]-mp(q);return`<tr><td>${q[0]}</td><td>${q[3]?usd(q[3]):'?'}</td><td>${usd(mp(q))}</td><td class="${e===null||!Math.round(e)?'':e>0?'p':'n'}">${e===null?'?':(Math.round(e)>0?'+':'')+usd(e)}</td></tr>`}).join('');
+ ['m1','m2','m3'].forEach((i,k)=>{$(i).value=mw[k];$(i+'v').textContent=k<2?f(mw[k],1):usd(mw[k])});
+ const L=mloss();$('mr').textContent=money(Math.sqrt(L));race();$('ml').textContent=L<100?f(L,1):Math.round(L).toLocaleString('en-US');
+ const col=a=>`<div class="mat">${a.map(v=>`<div>${[].concat(v).map(t=>`<span>${t}</span>`).join('')}</div>`).join('')}</div>`,part=(t,h)=>`<div><small>${t}</small>${h}</div>`;
+ $('mx').innerHTML=part('Tax, city cost',col(K.map(q=>[q[1],q[2]])))+'<b>×</b>'+part('Weights',col([f(mw[0],1),f(mw[1],1)]))+'<b>+</b>'+part('Bias',`<p>${usd(mw[2])}</p>`)+'<b>=</b>'+part('Predicted',col(K.map(q=>usd(mp(q)))))};
+const rms=()=>Math.sqrt(mloss()),money=v=>'$'+v.toFixed(v<10?2:0);
+const race=()=>{const x=v=>60+v/400*510,y=v=>245-Math.min(v,150)/150*215,n=Math.max(0,mh.length-1);
+ $('yb').textContent=ybest===null?'–':money(ybest);$('ym').textContent=ybest===null?'Move a slider to begin':`${moves} slider ${moves===1?'move':'moves'}`;$('mb').textContent=n?money(mh[n]):'–';$('me').textContent=n?`${n} ${n===1?'epoch':'epochs'}`:'Not trained yet';
+ $('mch').innerHTML='<path d="M60 20V245H585" fill="none" stroke="var(--ink)" stroke-width="2"/>'+[0,50,100,150].map(v=>`<text x="50" y="${y(v)+6}" font-size="17" text-anchor="end">$${v}</text>`).join('')+[0,100,200,300,400].map(v=>`<text x="${x(v)}" y="268" font-size="17" text-anchor="middle">${v}</text>`).join('')+`<text x="322" y="285" font-size="17" text-anchor="middle">Epochs</text>`+(ybest===null?'':`<line x1="60" x2="580" y1="${y(ybest)}" y2="${y(ybest)}" stroke="var(--neg)" stroke-width="3" stroke-dasharray="8 6"/><text x="580" y="${y(ybest)<45?y(ybest)+22:y(ybest)-9}" font-size="18" text-anchor="end" style="fill:var(--neg)">Your best</text>`)+(n?`<path d="M${mh.slice(0,401).map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1)).join('L')}" fill="none" stroke="var(--pos)" stroke-width="5"/>`:'')};
+const mauto=()=>{mhalt();if(touched||!mh.length||mtick>=400){mw=[0,0,1000];mtick=0;touched=false;mh=[rms()]}},mgo1=()=>{mstep();mh.push(rms())};
+const mstep=()=>{let b=mw[2]+mw[0]*c1+mw[1]*c2,g=[0,0,0];for(const[,t,k,y]of K){const e=mw[0]*(t-c1)+mw[1]*(k-c2)+b-y;g[0]+=e*(t-c1)/2;g[1]+=e*(k-c2)/2;g[2]+=e/2}
+ mw[0]-=.05*g[0];mw[1]-=.05*g[1];b-=.05*g[2];mw[2]=b-mw[0]*c1-mw[1]*c2;mtick++};
+const mhalt=()=>{cancelAnimationFrame(mraf);mraf=0};
+const mreset=()=>{mhalt();mw=[0,0,1000];mtick=0;mh=[];ybest=null;moves=0;touched=false;$('msay').textContent='With both weights at zero, the model predicts the same price everywhere.';mdraw()};
+['m1','m2','m3'].forEach((i,k)=>$(i).oninput=e=>{mhalt();mw[k]=+e.target.value;touched=true;ybest=Math.min(ybest??1e9,rms());$('msay').textContent='Aim for residuals close to zero in every city.';mdraw()});
+['m1','m2','m3'].forEach(i=>$(i).addEventListener('change',()=>{moves++;race()}));
+$('mone').onclick=()=>{mauto();mgo1();$('msay').textContent=`${mtick} ${mtick===1?'epoch':'epochs'}.`;mdraw()};
+$('mgo').onclick=()=>{mauto();const end=400,go=()=>{for(let i=0;i<(still?400:3)&&mtick<end;i++)mgo1();$('msay').textContent=`${mtick} epochs.`+(mtick<end?'':` Its prediction for Denver, a city it never saw: ${usd(mp(C[4]))}.`);mdraw();mraf=mtick<end?requestAnimationFrame(go):0};go()};
+$('mrs').onclick=mreset;
+$('mcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('mcopy').textContent='Copied'}catch{const q=getSelection();q.selectAllChildren($('code'));$('mcopy').textContent='Selected, press copy'}};
+mreset();
+
+// ---- Loss landscape
+const F=x=>.1*x**4-.8*x**2+.25*x+2.2,G=x=>.4*x**3-1.6*x+.25,starts=[-.2,2.9,-3,.9];
+let si=0,ball=starts[0],trail=[ball];
+const hx=v=>300+v*88,hY=v=>285-v*62;
+const hill=()=>{let d='';for(let x=-3.3;x<=3.3;x+=.05)d+=(d?'L':'M')+hx(x).toFixed(1)+' '+hY(F(x)).toFixed(1);const g=G(ball),s=.6;
+ $('hill').innerHTML=`<path d="${d}L${hx(3.3)} 300H${hx(-3.3)}Z" fill="var(--pos)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="3"/>`+trail.map(x=>`<circle cx="${hx(x)}" cy="${hY(F(x))}" r="5" fill="var(--pos)" opacity=".6"/>`).join('')+`<line x1="${hx(ball-s)}" y1="${hY(F(ball)-g*s)}" x2="${hx(ball+s)}" y2="${hY(F(ball)+g*s)}" stroke="var(--neg)" stroke-width="3"/><circle cx="${hx(ball)}" cy="${hY(F(ball))}" r="13" fill="var(--neg)"/><text x="300" y="324" font-size="17" text-anchor="middle">Knob setting</text><text x="300" y="22" font-size="17" text-anchor="middle">Higher = more wrong</text>`;
+ $('lrv').textContent=(+$('lr').value).toFixed(2);const n=trail.length-1;
+ $('hillsay').textContent=`Steps: ${n}. Loss ${f(F(ball))}, slope ${f(g)}. `+(Math.abs(g)<.05?(ball<0?'The ground is flat, and this is the deepest valley.':'The ground is flat, but the valley on the left is deeper. From here, every small step looks worse.'):`The ground tilts, so the next step goes ${g>0?'left':'right'}.`)};
+const step=()=>{ball=Math.max(-3.3,Math.min(3.3,ball-$('lr').value*G(ball)));trail.push(ball)};
+$('hstep').onclick=()=>{step();hill()};$('hten').onclick=()=>{for(let i=0;i<10;i++)step();hill()};
+$('hnew').onclick=()=>{ball=starts[++si%4];trail=[ball];hill()};$('lr').oninput=hill;hill();
+
+// ---- One neuron
+const nid=['n1','n2','w1','w2','nb'];
+const neu=()=>{const[a,b,u,v,c]=nid.map(i=>+$(i).value),s=a*u+b*v+c,o=sig(s);nid.forEach(i=>$(i+'v').textContent=f(+$(i).value,1));
+ const ln=(y,w)=>`<line x1="140" y1="${y}" x2="330" y2="125" stroke="var(--${w<0?'neg':'pos'})" stroke-width="${1+Math.abs(w)*1.6}"/>`;
+ $('neu').innerHTML=ln(60,u)+ln(190,v)+`<line x1="330" y1="125" x2="500" y2="125" stroke="var(--ink)" stroke-width="3"/>`+[[60,a,'Clouds'],[190,b,'Short walk']].map(([y,t,l])=>`<circle cx="120" cy="${y}" r="36" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="120" y="${y+8}" font-size="22" font-weight="700" text-anchor="middle">${f(t,1)}</text><text x="120" y="${y-44}" font-size="17" text-anchor="middle">${l}</text>`).join('')+`<circle cx="330" cy="125" r="50" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="330" y="120" font-size="16" text-anchor="middle">Total</text><text x="330" y="145" font-size="23" font-weight="700" text-anchor="middle">${f(s,1)}</text><circle cx="520" cy="125" r="56" fill="var(--bg)"/><circle cx="520" cy="125" r="56" fill="var(--pos)" fill-opacity="${(o*.45).toFixed(2)}" stroke="var(--ink)" stroke-width="3"/><text x="520" y="134" font-size="28" font-weight="700" text-anchor="middle">${Math.round(o*100)}%</text><text x="520" y="212" font-size="18" text-anchor="middle">${o>.5?'Take it':'Leave it'}</text>`};
+nid.forEach(i=>$(i).oninput=neu);neu();
+
+// ---- Playground: 2 inputs, H tanh, 1 sigmoid, Adam
+const P=rng(21),mk={Ring:()=>{const r=P()<.5?P()*.36:.62+P()*.32,a=P()*6.283;return[r*Math.cos(a),r*Math.sin(a),+(r<.5)]},Corners:()=>{const s=()=>(.12+P()*.8)*(P()<.5?-1:1),x=s(),y=s();return[x,y,+(x*y>0)]},Halves:()=>{let x,y,d;do{x=P()*1.9-.95;y=P()*1.9-.95;d=x+.6*y}while(Math.abs(d)<.1);return[x,y,+(d>0)]}};
+let kind='Ring',nh=3,pts,th,m,v2,tick,anim=0,left=0;
+const pinit=()=>{pts=Array.from({length:150},mk[kind]);reset()};
+const reset=()=>{const n=nh*4+1;th=Array.from({length:n},()=>(P()-.5)*2);m=Array(n).fill(0);v2=Array(n).fill(0);tick=0;for(let i=0;i<30;i++)learn();pdraw()};
+const out=(x,y,h)=>{let z=th[nh*4];for(let j=0;j<nh;j++){const a=Math.tanh(3*(th[j*4]*x+th[j*4+1]*y)+th[j*4+2]);if(h)h[j]=a;z+=th[j*4+3]*a}return sig(z)};
+const learn=()=>{const g=Array(th.length).fill(0),h=[];for(const[x,y,t]of pts){const d=(out(x,y,h)-t)/pts.length;g[nh*4]+=d;for(let j=0;j<nh;j++){const q=d*th[j*4+3]*(1-h[j]*h[j]);g[j*4]+=q*3*x;g[j*4+1]+=q*3*y;g[j*4+2]+=q;g[j*4+3]+=d*h[j]}}
+ tick++;g.forEach((d,i)=>{m[i]=.9*m[i]+.1*d;v2[i]=.999*v2[i]+.001*d*d;th[i]-=.04*(m[i]/(1-.9**tick))/(Math.sqrt(v2[i]/(1-.999**tick))+1e-8)})};
+const tmpc=document.createElement('canvas');tmpc.width=tmpc.height=60;
+const pdraw=()=>{const c=$('pg'),S=c.width=c.height=560,q=c.getContext('2d'),tq=tmpc.getContext('2d'),im=tq.createImageData(60,60);
+ for(let i=0;i<3600;i++){const o=out((i%60+.5)/30-1,1-((i/60|0)+.5)/30),b=o>.5;im.data.set([b?31:217,b?79:45,b?224:37,Math.abs(o-.5)*2*150+12],i*4)}tq.putImageData(im,0,0);q.fillStyle='#fff';q.fillRect(0,0,S,S);q.drawImage(tmpc,0,0,S,S);
+ let ok=0;for(const[x,y,t]of pts){ok+=(out(x,y)>.5)==t;q.beginPath();q.arc((x+1)*S/2,(1-y)*S/2,8,0,7);q.fillStyle=t?'#1f4fe0':'#d92d25';q.fill();q.lineWidth=3;q.strokeStyle='#fff';q.stroke()}
+ $('pacc').textContent=Math.round(ok/pts.length*100)+'%';$('pn').textContent=`${tick} epochs, ${th.length} knobs`;$('pgo').textContent=left?'Pause':'Train'};
+const loop=()=>{const k=still?left:Math.min(6,left);for(let i=0;i<k;i++)learn();left-=k;pdraw();if(left)anim=requestAnimationFrame(loop)};
+const stop=()=>{left=0;cancelAnimationFrame(anim)};
+$('pgo').onclick=()=>{if(left){stop();pdraw()}else{left=900;loop()}};$('prs').onclick=()=>{stop();reset()};
+const group=(id,vals,cur,cb)=>{$(id).innerHTML=vals.map(v=>`<button data-v="${v}" aria-pressed="${v===cur}">${v}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(c=>c.setAttribute('aria-pressed',c===b));cb(b.dataset.v)}};
+group('pd',Object.keys(mk),kind,v=>{stop();kind=v;pinit()});group('ph',[1,2,3,6],nh,v=>{stop();nh=+v;reset()});pinit();
+
+group('cs',Object.keys(shapes),'Wave',k=>{scatter(k);$('csay').textContent='';cdraw()});
+group('cd',['x','x²','x³','x⁴'],'x',k=>{cd=tn.indexOf(k);cw=cw.map((w,i)=>i>cd?0:w);$('csay').textContent='The new weight starts at zero. Move it, or find the best weights.';cdraw()});
+group('mc',C.map(c=>c[0]),msel,v=>{msel=v;mdraw()});
+scatter('Wave');best();
+
+// ---- Backpropagation on a two-weight chain
+const bx=2,bt=2,blr=.05;let a1,a2,bs,hist;
+const calc=()=>{const h=Math.max(0,a1*bx),y=a2*h,dy=2*(y-bt),dh=dy*a2;return{h,y,l:(y-bt)**2,dy,d2:dy*h,dh,d1:dh*(a1*bx>0)*bx}};
+const bdraw=()=>{const c=calc(),n1=a1-blr*c.d1,n2=a2-blr*c.d2;
+ const T=[`Start with an input of ${bx}. We want the network to answer ${bt}. The two weights are just starting guesses.`,
+ `Forward: input × first weight = ${bx} × ${f(a1)} = ${f(c.h)}. The activation here keeps positive numbers and turns negatives into 0, so ${f(c.h)} passes through.`,
+ `Forward: hidden × second weight = ${f(c.h)} × ${f(a2)} = ${f(c.y)}. That's the network's answer.`,
+ `Loss: the answer is off by ${f(c.y-bt)}. Squared, that's ${f(c.l)}.`,
+ `Backward: how does the loss react to the answer? The slope of a square is twice the error: 2 × ${f(c.y-bt)} = ${f(c.dy)}. ${c.dy<0?'Negative means a bigger answer would lower the loss.':'Positive means a smaller answer would lower the loss.'}`,
+ `Blame for the second weight: it was multiplied by ${f(c.h)} on the way forward, so its gradient is ${f(c.dy)} × ${f(c.h)} = ${f(c.d2)}.`,
+ `Pass the blame back to the hidden neuron, through the second weight: ${f(c.dy)} × ${f(a2)} = ${f(c.dh)}.`,
+ `Blame for the first weight: ${f(c.dh)} × input ${bx} = ${f(c.d1)}. The work from the previous step was reused, which is why backpropagation is fast even with billions of weights.`,
+ `Update: move each weight against its gradient, times a learning rate of ${blr}. First weight ${f(a1)} → ${f(n1)}, second weight ${f(a2)} → ${f(n2)}. Press Next to apply it and begin another round.`];
+ $('bsay').textContent=T[bs];
+ const N=[[100,'Input',f(bx,0),1,''],[390,'Hidden',f(c.h),bs>=1,bs>=6?f(c.dh):''],[680,'Answer',f(c.y),bs>=2,bs>=4?f(c.dy):''],[910,'Loss',f(c.l),bs>=3,'']],act=[0,1,2,3,2,-1,1,-1,-1][bs],E=[[100,390,a1,bs>=7?c.d1:null,[1,7,8],'First weight'],[390,680,a2,bs>=5?c.d2:null,[2,5,8],'Second weight']];
+ $('bp').innerHTML=`<line x1="680" x2="910" y1="135" y2="135" stroke="var(--line)" stroke-width="4"/><text x="795" y="110" text-anchor="middle" font-size="18">Target ${bt}</text>`+E.map(([p,q,w,g,on,t])=>{const k=on.includes(bs),mid=(p+q)/2;return`<line x1="${p}" x2="${q}" y1="135" y2="135" stroke="var(--${k?(bs>3?'neg':'pos'):'line'})" stroke-width="${k?9:4}"/><text x="${mid}" y="82" text-anchor="middle" font-size="18">${t}</text><text x="${mid}" y="112" text-anchor="middle" font-size="25" font-weight="700">${f(w)}</text>`+(g===null?'':`<text x="${mid}" y="172" text-anchor="middle" font-size="18" style="fill:var(--neg)">gradient ${f(g)}</text>`)}).join('')+N.map(([x,t,v,show,g],i)=>`<circle cx="${x}" cy="135" r="52" fill="var(--bg)" stroke="var(--${i===act?(bs>3?'neg':'pos'):'ink'})" stroke-width="${i===act?8:3}"/><text x="${x}" y="144" text-anchor="middle" font-size="25" font-weight="700">${show?v:'?'}</text><text x="${x}" y="64" text-anchor="middle" font-size="19">${t}</text>`+(g?`<text x="${x}" y="218" text-anchor="middle" font-size="18" style="fill:var(--neg)">gradient ${g}</text>`:'')).join('')+`<text x="500" y="258" text-anchor="middle" font-size="19" font-weight="700" style="fill:var(--${bs>3?'neg':'pos'})">${bs>3&&bs<8?'← Blame flows backward':bs===8?'Adjust the weights':'Values flow forward →'}</text>`;
+ $('bprev').disabled=!bs;$('bnext').textContent=bs===8?'Apply and repeat':'Next';
+ $('bh').innerHTML=hist.map((l,i)=>i<5||i===hist.length-1?`<div class="bar"><span>${i?'Round '+i:'Start'}</span><i style="width:${l/hist[0]*100}%"></i><span>${f(l)}</span></div>`:'').join('')};
+const apply=()=>{const c=calc();a1-=blr*c.d1;a2-=blr*c.d2;hist.push(calc().l)};
+const brs=()=>{a1=.5;a2=.8;bs=0;hist=[calc().l];bdraw()};
+$('bnext').onclick=()=>{if(bs===8){apply();bs=1}else bs++;bdraw()};$('bprev').onclick=()=>{bs--;bdraw()};$('brun').onclick=()=>{for(let i=0;i<10;i++)apply();bs=3;bdraw()};$('brs').onclick=brs;brs();
+
+// ---- Letter model: last 16 characters, one-hot > 32 tanh > 24 tanh > softmax
+const places=C.slice(0,4).map(c=>[c[0].toLowerCase(),c[3]]),docs=places.flatMap(([n,v])=>[`macbook price in ${n} = $${v}.`,`a macbook in ${n} costs $${v}.`]);
+const voc=[...new Set(docs.join(''))].sort(),V=voc.length,N0=16,N1=32,N2=24,LR=rng(11),id=c=>voc.indexOf(c);
+const ctx=t=>{const a=Array(N0).fill(-1),q=[...t.toLowerCase()].slice(-N0);q.forEach((c,i)=>a[N0-q.length+i]=id(c));return a};
+const sam=docs.flatMap(d=>[...d].map((c,i)=>[ctx(d.slice(0,i)),id(c)]));
+let Q,ep,snaps,gen=[],gsel=0,lraf=0;
+const linit=()=>{const a=(n,s)=>Float64Array.from({length:n},()=>(LR()-.5)*s);Q={a:a(N0*V*N1,.4),p:a(N1,0),b:a(N1*N2,.5),q:a(N2,0),c:a(N2*V,.5),r:a(V,0)};ep=0};
+const lrun=x=>{const h=Float64Array.from(Q.p),g=Float64Array.from(Q.q),o=Array.from(Q.r);
+ x.forEach((c,i)=>{if(c>=0){const s=(i*V+c)*N1;for(let j=0;j<N1;j++)h[j]+=Q.a[s+j]}});for(let j=0;j<N1;j++)h[j]=Math.tanh(h[j]);
+ for(let k=0;k<N2;k++){for(let j=0;j<N1;j++)g[k]+=Q.b[j*N2+k]*h[j];g[k]=Math.tanh(g[k])}
+ for(let v=0;v<V;v++)for(let k=0;k<N2;k++)o[v]+=Q.c[k*V+v]*g[k];return{h,g,p:softmax(o)}};
+const epoch=()=>{const r=.03,ord=sam.map(q=>[LR(),q]).sort((a,b)=>a[0]-b[0]);
+ for(const[,[x,y]]of ord){const{h,g,p}=lrun(x),dg=new Float64Array(N2),dh=new Float64Array(N1);p[y]-=1;
+  for(let k=0;k<N2;k++){let s=0;for(let v=0;v<V;v++){s+=p[v]*Q.c[k*V+v];Q.c[k*V+v]-=r*p[v]*g[k]}dg[k]=s*(1-g[k]*g[k])}
+  for(let v=0;v<V;v++)Q.r[v]-=r*p[v];
+  for(let j=0;j<N1;j++){let s=0;for(let k=0;k<N2;k++){s+=dg[k]*Q.b[j*N2+k];Q.b[j*N2+k]-=r*dg[k]*h[j]}dh[j]=s*(1-h[j]*h[j])}
+  for(let k=0;k<N2;k++)Q.q[k]-=r*dg[k];
+  x.forEach((c,i)=>{if(c>=0){const s=(i*V+c)*N1;for(let j=0;j<N1;j++)Q.a[s+j]-=r*dh[j]}});for(let j=0;j<N1;j++)Q.p[j]-=r*dh[j]}ep++};
+const write=t=>{const o=[];for(let i=0;i<14;i++){const p=lrun(ctx(t)).p,c=voc[p.indexOf(Math.max(...p))];o.push([c,t]);t+=c;if(c==='.')break}return o},str=o=>o.map(q=>q[0]).join('').trim();
+const snap=()=>{snaps.push([ep,str(write('macbook price in cleveland ='))]);$('lh').innerHTML=snaps.map(([e,t])=>`<div><span>${e?e+' epochs':'Untrained'}</span><b>${t}</b></div>`).join('')};
+const ldraw=()=>{const t=gen[gsel]?.[1]??'',x=ctx(t),{h,g,p}=lrun(x),top=p.map((v,i)=>[voc[i],v]).sort((a,b)=>b[1]-a[1]).slice(0,5),nm=c=>c===' '?'space':c;
+ const iy=i=>44+i*44,col=(a,x)=>Array.from(a).slice(0,8).map((v,i)=>`<circle cx="${x}" cy="${iy(i)}" r="15" fill="var(--bg)"/><circle cx="${x}" cy="${iy(i)}" r="15" fill="var(--${v>0?'pos':'neg'})" fill-opacity="${Math.abs(v).toFixed(2)}" stroke="var(--ink)" stroke-width="2"/>`).join('');
+ const web=(x1,x2,n,ys)=>Array.from({length:8},(_,i)=>Array.from({length:n},(_,j)=>`M${x1} ${iy(i)}L${x2} ${ys(j)}`).join('')).join('');
+ const oy=j=>76+j*62;$('ln').innerHTML=`<path d="${web(45,200,8,iy)+web(200,345,8,iy)+web(345,470,5,oy)}" stroke="var(--ink)" stroke-width="1" opacity=".22" fill="none"/>`+x.slice(-8).map((c,i)=>`<rect x="12" y="${iy(i)-17}" width="36" height="34" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="30" y="${iy(i)+7}" font-size="21" font-weight="700" text-anchor="middle">${c<0?'':voc[c]===' '?'␣':voc[c]}</text>`).join('')+col(h,200)+col(g,345)+top.map(([c,v],j)=>`<rect x="450" y="${oy(j)-20}" width="${c===' '?66:40}" height="40" rx="4" fill="var(--${j?'bg':'ink'})" stroke="var(--ink)" stroke-width="2"/><text x="${c===' '?483:470}" y="${oy(j)+7}" font-size="20" font-weight="700" text-anchor="middle" style="fill:var(--${j?'ink':'bg'})">${nm(c)}</text><text x="528" y="${oy(j)+7}" font-size="20">${Math.round(v*100)}%</text>`).join('')+[[30,'Letters'],[200,'Hidden 1'],[345,'Hidden 2'],[500,'Next letter']].map(([x,t])=>`<text x="${x}" y="18" font-size="18" text-anchor="${x<50?'start':'middle'}" ${x<50?'dx="-20"':''}>${t}</text>`).join('');
+ $('lcap').textContent=`Real values for the highlighted letter, after “…${t.slice(-10)}”. Shown: the last 8 of 16 characters, 8 of ${N1} and 8 of ${N2} hidden neurons, and the top 5 guesses.`;
+ const esc=q=>q.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');$('lo').innerHTML=esc($('lp').value)+' '+gen.map(([c],i)=>c===' '&&!i&&gen.length>1?'':`<button data-i="${i}" aria-pressed="${i===gsel}" aria-label="${nm(c)}">${c===' '?'␣':c}</button>`).join('')};
+const lask=()=>{gen=write($('lp').value.trimEnd());gsel=gen[0]?.[0]===' '&&gen.length>1?1:0;ldraw();$('dp').textContent=trained();$('dl').textContent=ep?str(write('macbook price in denver =')):'Train it to find out'};
+const trained=()=>{const k=[mw,mtick];mw=[0,0,1000];for(let i=0;i<400;i++)mstep();const v=usd(mp(C[4]));[mw,mtick]=k;return v};
+const lstat=()=>$('lsay').textContent=ep?`${ep} epochs of practice. Select any letter it wrote to see how it was chosen.`:'Its weights are random, so it writes nonsense. Select a letter to look inside.';
+const lhalt=()=>{cancelAnimationFrame(lraf);lraf=0;$('lgo').textContent=ep?'Train some more':'Train on eight sentences'};
+const lreset=()=>{linit();lhalt();snaps=[];snap();lstat();lask()};
+$('lgo').onclick=()=>{if(lraf){lhalt();return}const end=ep+60,go=()=>{do{epoch();if([2,5,10,20,60].includes(ep))snap()}while(still&&ep<end);lstat();lask();if(ep<end)lraf=requestAnimationFrame(go);else lhalt()};$('lgo').textContent='Pause';lraf=requestAnimationFrame(go)};
+$('lrs').onclick=lreset;$('lp').oninput=lask;
+$('lc').innerHTML=C.map(c=>`<button data-c="${c[0].toLowerCase()}">${c[0]}</button>`).join('');$('lc').onclick=e=>{const c=e.target.dataset.c;if(c){$('lp').value=`macbook price in ${c} =`;lask()}};
+$('lo').onclick=e=>{const i=e.target.dataset.i;if(i!=null){gsel=+i;ldraw();$('lo').querySelector(`[data-i="${i}"]`).focus()}};
+$('lk').textContent=(N0*V*N1+N1+N1*N2+N2+N2*V+V).toLocaleString('en-US');lreset();
+
+// ---- Reading one sentence
+const RD=[['The','capital',[['first',9],['most',6],['capital',1]],'Almost anything could follow “The”, so this guess is poor. The loss is high and the nudge is large.'],['capital','of',[['of',71],['city',14],['was',4]],'Grammar helps here. “Of” is a very common partner for “capital”.'],['of','France',[['the',18],['India',4],['France',3]],'Many places would fit. It can only spread its bets.'],['France','is',[['is',62],['was',11],['and',5]],'Another easy one, from the usual shape of such sentences.'],['is','Paris',[['Paris',88],['a',3],['located',2]],'This one takes knowledge. Confident and correct, so the loss is tiny and the weights barely move.']];
+let ri,rv;const rdraw=()=>{const q=RD[ri];$('rt').innerHTML=RD.slice(0,ri+1).map(x=>x[0]).join(' ')+` <b style="padding:2px 8px;border-radius:4px;background:var(--${rv?'pos':'ink'});color:var(--${rv?'on':'bg'})">${rv?q[1]:'?'}</b>`;
+ $('rb').innerHTML=q[2].map(([w,v])=>`<div class="bar"><span>${w}</span><i style="width:${v}%;${rv&&w!==q[1]?'opacity:.3':''}"></i><span>${v}%</span></div>`).join('');
+ $('rs').textContent=rv?q[3]:'The model makes its guesses before it sees the word.';$('rn').textContent=!rv?'Reveal the word':ri<4?'Next word':'Read it again'};
+const rreset=()=>{ri=0;rv=false;rdraw()};$('rn').onclick=()=>{if(!rv)rv=true;else if(ri<4){ri++;rv=false}else{rreset();return}rdraw()};$('rr').onclick=rreset;rreset();
+
+// ---- Next-word model: bigram counts
+const corpus='the cat sat on the mat . the cat chased the mouse . the dog sat on the sofa . the dog chased the cat . the mouse ran under the sofa . a cat slept in the sun . a dog slept on the mat . the sun was warm . the mouse was small . the cat was happy . the dog ran in the garden . a mouse slept under the mat . the garden was quiet and warm . the cat ran and the dog chased the mouse .'.split(' ');
+const nxt={};corpus.forEach((w,i)=>{const q=corpus[i+1]||'the';(nxt[w]??={})[q]=(nxt[w][q]||0)+1});
+let said=['the','cat'];
+const dist=()=>{const T=+$('tmp').value,e=Object.entries(nxt[said.at(-1)]),w=e.map(([,c])=>c**(1/T)),s=w.reduce((a,b)=>a+b);return e.map(([k],i)=>[k,w[i]/s]).sort((a,b)=>b[1]-a[1])};
+const text=()=>{let t='';said.forEach((w,i)=>{t+=w==='.'?'.':(i?' ':'')+(!i||said[i-1]==='.'?w[0].toUpperCase()+w.slice(1):w)});$('text').textContent=t+' …';$('tmpv').textContent=(+$('tmp').value).toFixed(1);
+ $('nx').innerHTML=dist().slice(0,6).map(([w,p])=>`<div class="bar"><button data-w="${w}">${w==='.'?'full stop':w}</button><i style="width:${p*100}%"></i><span>${Math.round(p*100)}%</span></div>`).join('')};
+const add=w=>{said.push(w);if(said.length>34)said=said.slice(-24)};
+$('nx').onclick=e=>{const w=e.target.dataset.w;if(w){add(w);text()}};$('tmp').oninput=text;$('trs').onclick=()=>{said=['the'];text()};
+$('tgo').onclick=()=>{for(let i=0;i<10;i++){let r=Math.random(),d=dist(),k=0;while(k<d.length-1&&(r-=d[k][1])>0)k++;add(d[k][0])}text()};text();
+
+// ---- Embedding map
+const E=[['cat',90,80],['dog',165,62],['kitten',75,135],['horse',215,125],['king',420,70],['queen',505,95],['prince',410,140],['princess',505,165],['apple',100,290],['pear',165,325],['bread',235,280],['cheese',250,345],['car',430,285],['bus',505,315],['train',440,350],['bicycle',390,390]];
+let es=0;
+const emb=()=>{const[,x,y]=E[es],near=E.map((e,i)=>[i,Math.hypot(e[1]-x,e[2]-y)]).sort((a,b)=>a[1]-b[1]).slice(1,4).map(d=>d[0]);
+ $('emb').innerHTML=`<rect width="600" height="420" rx="8" fill="var(--tint)"/>`+near.map(i=>`<line x1="${x}" y1="${y}" x2="${E[i][1]}" y2="${E[i][2]}" stroke="var(--pos)" stroke-width="3"/>`).join('')+E.map(([w,a,b],i)=>{const W=w.length*11+26,s=i===es;return`<g data-i="${i}" tabindex="0" role="button" aria-pressed="${s}" style="cursor:pointer"><rect x="${a-W/2}" y="${b-18}" width="${W}" height="36" rx="18" fill="var(--${s?'ink':'bg'})" stroke="var(--${s||near.includes(i)?'pos':'line'})" stroke-width="2"/><text x="${a}" y="${b+7}" font-size="19" text-anchor="middle" style="fill:var(--${s?'bg':'ink'})">${w}</text></g>`}).join('');
+ $('esay').textContent=`Closest to “${E[es][0]}”: ${near.map(i=>E[i][0]).join(', ')}.`};
+const pick=e=>{const g=e.target.closest('[data-i]');if(g){es=+g.dataset.i;emb();$('emb').querySelector(`[data-i="${es}"]`).focus({preventScroll:true})}};
+$('emb').onclick=pick;$('emb').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};emb();
+
+// ---- Attention
+const A={Sport:[['The',2],['player',27],['stepped',7],['up',3],['and',2],['swung',44],['the',3],['bat',12]],Animal:[['At',2],['dusk',20],['the',2],['cave',37],['released',8],['a',3],['flying',18],['bat',10]]};
+const att=k=>{const s=A[k];$('aw').innerHTML=s.map(([w,p],i)=>i===7?`<span style="background:var(--ink);color:var(--bg)">${w}</span>`:`<span style="background:color-mix(in srgb,var(--pos) ${Math.min(100,p*2.2)}%,var(--bg));color:${p>25?'var(--on)':'var(--ink)'}">${w} <small>${p}%</small></span>`).join('');
+ const t=s.slice(0,7).sort((a,b)=>b[1]-a[1]);$('asay').textContent=`Here “bat” draws most on “${t[0][0]}” and “${t[1][0]}”, so it shifts towards ${k==='Sport'?'sports equipment':'the animal'}. The remaining ${s[7][1]}% stays on “bat” itself.`};
+group('ab',Object.keys(A),'Sport',att);att('Sport');
+
+$('gl').innerHTML=[['Models and fitting',[['Function','A rule that turns an input into an output, such as y = 3 × x.'],['Model','A function used to make predictions about something real.'],['Polynomial','A sum of powers of x, such as x, x² and x³, each with its own weight.'],['Curve fitting','Finding the weights that bring a curve close to a set of points.'],['Weight','A number that sets how much an input counts.'],['Bias','A number added on at the end: the starting amount.'],['Parameter','Any of the numbers a model learns, meaning its weights and biases. This page also calls them knobs.'],['Residual','The actual answer minus the predicted one.'],['Overfitting','Chasing the practice examples so closely that new predictions get worse.']]],
+['Neural networks',[['Neuron','A small unit that multiplies inputs by weights, adds them up with a bias, and usually bends the result.'],['Neural network','Many neurons connected together, usually in layers.'],['Hidden layer','Neurons between the input and the output.'],['Activation function','The bend applied to a neuron’s total. Tanh is one example.'],['Matrix','A grid of numbers. It lets a computer handle many weights and inputs in one go.'],['Softmax','Turns a list of scores into percentages that add up to 100%.']]],
+['Training',[['Training','Adjusting the parameters, using data.'],['Loss','A single number for how wrong the model is.'],['Epoch','One full pass through all the training examples. The MacBook model trained for 400 epochs.'],['Gradient','Which way, and how strongly, the loss changes when a parameter changes.'],['Gradient descent','Repeatedly nudging every parameter downhill, toward a lower loss.'],['Learning rate','How big each nudge is.'],['Backpropagation','The efficient way to find every parameter’s gradient, working backward from the error.']]],
+['Language models',[['Large language model (LLM)','A very large neural network trained to predict the next token of text.'],['Token','A chunk of text: a word, part of a word or punctuation.'],['Embedding','A list of numbers that places a token on a map of meaning.'],['Attention','How tokens draw information from one another.'],['Transformer','The design behind most of today’s language models: attention and small networks, stacked.'],['Pretraining','The first and longest reading stage, predicting the next token across huge amounts of text.'],['Inference','Using the finished model. The parameters stay put.'],['Temperature','How adventurous the model is when it picks the next token.'],['Context window','The most text a model can take into account at once.'],['Hallucination','A confident answer that is wrong or made up.']]],
+['Tools',[['PyTorch','A free toolkit for building and training neural networks in Python, originally released by Meta (then Facebook). It isn’t a model itself. People use it to make models, including ones for language, images and speech. It handles the matrix math and works out the gradients for you.'],['NumPy','A free, community-built Python library for fast math on grids of numbers.']]]].map(([h,t])=>`<h3>${h}</h3><dl>${t.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`).join('');
+}
+</script></body></html>
